@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shift Reminder &amp; Swap Board — Live Demo | ManBot</title>
+<meta name="description" content="ManBot Shift Reminder and Swap Board reminds crew before every shift and handles swaps without the group-text chaos.">
+<style>
+
+
+  :root{--navy:#0a1f44;--navy2:#122e63;--blue:#1d4ed8;--red:#b22234;--ink:#14213d;--muted:#5b6b8c;--bg:#f4f6fb;--card:#fff;--line:#dbe3f2;--green:#128c4b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{background:var(--navy);color:#fff}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .brand{font-weight:800;font-size:1.35rem;letter-spacing:.5px;color:#fff}
+  .brand span{color:#7db3ff}
+  .nav a{color:#dbe7ff;margin-left:20px;font-size:.95rem}
+  .hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:44px 0 40px;text-align:center}
+  .hero h1{font-size:2.2rem;margin-bottom:10px}
+  .hero p{color:#cfe0ff;max-width:680px;margin:0 auto}
+  .price-tag{display:inline-block;margin-top:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);padding:6px 16px;border-radius:999px;font-weight:700}
+  .demo{display:grid;grid-template-columns:400px 1fr;gap:28px;padding:40px 0 56px;align-items:start}
+  .phone{background:#0b0f1a;border-radius:42px;padding:14px;box-shadow:0 24px 60px rgba(10,31,68,.35);position:sticky;top:20px}
+  .screen{background:#e9edf5;border-radius:32px;overflow:hidden;min-height:580px;display:flex;flex-direction:column}
+  .notch{height:26px;background:#0b0f1a;border-radius:0 0 16px 16px;width:150px;margin:0 auto}
+  .callbar{background:#fff;padding:14px 18px;border-bottom:1px solid var(--line);text-align:center}
+  .callbar .who{font-weight:800;color:var(--navy)}
+  .callbar .num{color:var(--muted);font-size:.88rem}
+  .callbar .state{font-size:.85rem;font-weight:700;margin-top:4px;color:var(--muted)}
+  .state.live{color:var(--green)} .state.wait{color:var(--blue)}
+  .tabs{display:flex;gap:6px;padding:12px 12px 0}
+  .tab{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font-weight:800;color:var(--muted);cursor:pointer;font-size:.9rem}
+  .tab.active{border-color:var(--red);color:var(--navy);background:#fdf1f3}
+  .msgs{flex:1;padding:16px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:400px}
+  .bubble{max-width:84%;padding:10px 14px;border-radius:18px;font-size:.95rem;animation:pop .25s ease;white-space:pre-wrap}
+  .bubble.biz{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+  .bubble.cust{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+  .bubble.sys{background:transparent;color:var(--muted);font-size:.8rem;text-align:center;align-self:center;max-width:100%}
+  .typing{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;border-bottom-left-radius:6px;padding:10px 16px;color:var(--muted);font-size:.9rem}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .replybar{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid var(--line)}
+  .replybar input{flex:1;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:.95rem;outline:none;min-width:0}
+  .replybar input:focus{border-color:var(--blue)}
+  .replybar button{background:var(--blue);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
+  .replybar button:disabled{background:#b9c6e2;cursor:not-allowed}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:20px}
+  .panel h2{font-size:1.2rem;color:var(--navy);margin-bottom:6px}
+  .panel .hint{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+  .bigbtn{display:block;width:100%;background:var(--red);color:#fff;border:none;border-radius:12px;padding:16px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center}
+  .bigbtn:hover{background:#8f1b2a}
+  .bigbtn:disabled{background:#d8a7b0;cursor:not-allowed}
+  .ghostbtn{display:block;width:100%;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:12px;padding:12px;font-weight:700;cursor:pointer;margin-top:10px}
+  label{display:block;font-weight:700;color:var(--navy);font-size:.92rem;margin:14px 0 6px}
+  input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit;outline:none}
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blue)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .check{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;color:var(--ink)}
+  .check input{width:18px;height:18px;flex:none}
+  .lead{border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff;animation:pop .3s ease}
+  .lead .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .lead .name{font-weight:800;color:var(--navy)}
+  .lead .when{color:var(--muted);font-size:.82rem}
+  .lead .msg{margin-top:6px}
+  .tag{background:#e3f5ea;color:var(--green);font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:999px;letter-spacing:.05em;white-space:nowrap}
+  .empty{color:var(--muted);text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:12px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:transform .35s ease;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:0 0 56px}
+  .pitch .panel{margin-bottom:0;border-top:5px solid var(--navy2)}
+  .pitch .panel:nth-child(even){border-top-color:var(--red)}
+  footer{background:#071633;color:#8fa8d8;text-align:center;padding:26px 0;font-size:.9rem}
+  @media(max-width:880px){.demo{grid-template-columns:1fr}.phone{position:static;max-width:420px;margin:0 auto;width:100%}.row{grid-template-columns:1fr}}
+/* ManBot shared patriotic design system (embedded inline in each standalone page) */
+:root{
+  --navy:#0a1f44; --navy-deep:#06142e; --navy2:#122e63;
+  --red:#b22234; --red-bright:#c8102e; --white:#ffffff;
+  --ink:#14213d; --muted:#5b6b8c; --bg:#f4f6fb; --card:#ffffff; --line:#dbe3f2;
+  --gold:#f2c14e; --blue:#1d4ed8;
+}
+/* Star field over navy + flag-wave stripe under header/hero */
+header{background:linear-gradient(180deg,var(--navy-deep),var(--navy));box-shadow:0 2px 14px rgba(6,20,46,.35)}
+header{border-bottom:4px solid transparent;border-image:repeating-linear-gradient(90deg,var(--red) 0 46px,var(--white) 46px 92px,var(--navy2) 92px 138px) 4}
+.hero,.contact{
+  background:
+    radial-gradient(circle at 12% 22%,rgba(255,255,255,.95) 0 1.6px,transparent 2.4px),
+    radial-gradient(circle at 28% 68%,rgba(255,255,255,.8) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 46% 14%,rgba(255,255,255,.85) 0 1.5px,transparent 2.2px),
+    radial-gradient(circle at 63% 42%,rgba(255,255,255,.7) 0 1.2px,transparent 1.9px),
+    radial-gradient(circle at 79% 18%,rgba(255,255,255,.95) 0 1.7px,transparent 2.5px),
+    radial-gradient(circle at 91% 58%,rgba(255,255,255,.8) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 8% 84%,rgba(255,255,255,.65) 0 1.2px,transparent 1.9px),
+    radial-gradient(circle at 70% 86%,rgba(255,255,255,.75) 0 1.4px,transparent 2.1px),
+    linear-gradient(160deg,var(--navy-deep) 0%,var(--navy) 48%,var(--navy2) 78%,#7a1626 130%);
+}
+.hero{border-bottom:6px solid var(--red)}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:2px solid var(--white);box-shadow:0 0 0 2px var(--red)}
+.btn,.bigbtn{background:linear-gradient(180deg,var(--red-bright),var(--red))}
+.btn:hover,.bigbtn:hover{filter:brightness(1.12)}
+h2{letter-spacing:.01em}
+.svc,.step,.pcard,.panel,.faq details,.prices{box-shadow:0 6px 20px rgba(10,31,68,.07)}
+.svc{border-top:4px solid var(--navy2)} .svc:nth-child(even){border-top-color:var(--red)}
+.step .n{background:var(--red)}
+.pcard.hot{border-color:var(--red)}
+footer{background:var(--navy-deep);border-top:4px solid var(--red)}
+.trustbar{background:linear-gradient(180deg,#0d2652,#081a3d);border-top:3px solid var(--gold,#f2c14e);padding:20px 16px;text-align:center}
+.trustbar .tb-title{color:#f2c14e;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin-bottom:10px}
+.trustbar ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center}
+.trustbar li{color:#fff;font-weight:700;font-size:1rem}
+.trustbar li::before{content:"★ ";color:#c8102e}
+.trustbar p{color:#b9c9ec;font-size:.9rem;margin:10px auto 0;max-width:640px}
+.hero-avatar{border:3px solid rgba(255,255,255,.85);outline:3px solid var(--red);outline-offset:4px}
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}
+.demo-card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--red);border-radius:16px;padding:26px;box-shadow:0 6px 20px rgba(10,31,68,.07)}
+.demo-card h3{color:var(--navy);margin-bottom:8px}
+.demo-card p{color:var(--muted);margin-bottom:18px}
+.demo-card .btn{margin-right:0}
+@media(max-width:820px){.brand img{width:36px;height:36px}.nav{flex-wrap:wrap;gap:8px}}
+
+
+  .tag.blue{background:#e2eaff;color:var(--blue)}
+  .tag.amber{background:#fdf0d5;color:#9a6a00}
+  .daybadge{display:inline-block;background:var(--navy);color:#fff;font-weight:800;font-size:.78rem;padding:3px 12px;border-radius:999px;letter-spacing:.06em}
+
+  .tag.blue{background:#e2eaff;color:var(--blue)}
+  .tag.amber{background:#fdf0d5;color:#9a6a00}
+  .tag.red{background:#fbe3e7;color:var(--red)}
+  .tag.grey{background:#e8edf6;color:var(--muted)}
+  .leadrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fbfdff}
+  .leadrow .who{font-weight:800;color:var(--navy)}
+  .leadrow .what{color:var(--muted);font-size:.88rem}
+  .counters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .counter{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;background:#fbfdff}
+  .counter .n{font-size:1.7rem;font-weight:800;color:var(--navy)}
+  .counter .l{color:var(--muted);font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+
+  .tag.gold{background:#fdf0d5;color:#9a6a00}
+  .ratingstrip{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px;background:linear-gradient(135deg,#fffaf0,#fbfdff)}
+  .ratingstrip .big{font-size:2.2rem;font-weight:800;color:var(--navy);line-height:1}
+  .ratingstrip .stars{color:#f0a500;font-size:1.35rem;letter-spacing:2px;line-height:1.2}
+  .ratingstrip .sub2{color:var(--muted);font-size:.88rem;font-weight:600}
+
+
+  .jobrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .jobrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .jobrow .who{font-weight:800;color:var(--navy)}
+  .jobrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .progress{height:10px;background:#e8edf6;border-radius:999px;overflow:hidden;margin-top:10px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy2),var(--red));border-radius:999px;transition:width .7s ease}
+  .report{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fffdf5;animation:pop .3s ease}
+  .report .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .report .name{font-weight:800;color:var(--navy)}
+  .report ul{margin:8px 0 0 18px;color:var(--ink);font-size:.92rem}
+  .report li{margin:3px 0}
+
+  .postrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .postrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .postrow .who{font-weight:800;color:var(--navy)}
+  .postrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .postrow .text{margin-top:8px}
+  .postrow .engage{margin-top:8px;font-weight:700;color:var(--navy);font-size:.92rem}
+  .plat{font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:999px;letter-spacing:.05em;white-space:nowrap}
+  .plat.fb{background:#e2eaff;color:#1d4ed8}.plat.ig{background:#fbe3f1;color:#b02a7a}.plat.google{background:#e3f5ea;color:#128c4b}
+  .tag.green{background:#e3f5ea;color:var(--green)}
+
+  .crewrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .crewrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .crewrow .who{font-weight:800;color:var(--navy)}
+  .crewrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .crewinputs{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px;align-items:end;margin-top:6px}
+  .crewinputs label{margin:8px 0 0}
+  .crewinputs input{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:.95rem;font-family:inherit;outline:none;margin-top:5px}
+  .crewinputs input:focus{border-color:var(--blue)}
+  .crewinputs .preview{font-weight:800;color:var(--navy);padding-bottom:10px}
+  @media(max-width:560px){.crewinputs{grid-template-columns:1fr 1fr}.crewinputs .preview{grid-column:1/-1}}
+  .emailprev{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;margin-top:16px}
+  .emailprev .ehead{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:14px 16px}
+  .emailprev .efrom{color:#cfe0ff;font-size:.85rem}
+  .emailprev .esubj{font-weight:800;font-size:1.05rem}
+  .emailprev .ebody{padding:16px}
+  .emailprev h4{color:var(--navy);margin:16px 0 4px}
+  .emailprev h4:first-child{margin-top:0}
+  .emailprev .efoot{border-top:1px solid var(--line);padding:12px 16px;color:var(--muted);font-size:.82rem;text-align:center}
+  .sectgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+  @media(max-width:560px){.sectgrid{grid-template-columns:1fr}}
+
+  .qrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .qrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .qrow .who{font-weight:800;color:var(--navy)}
+  .qrow textarea{margin-top:8px}
+  .qrow .check{margin-top:10px}
+  .qrow .slotnum{font-weight:800;color:var(--muted)}
+  .qrow .labelinput{flex:1;min-width:150px;width:auto;border:none;border-bottom:1px dashed var(--line);border-radius:0;padding:2px 4px;font-weight:800;color:var(--navy);font-size:1rem;background:transparent}
+  .qrow .labelinput:focus{border-bottom:1px solid var(--blue)}
+  .qrow .flabel{font-size:.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 4px}
+  .qrow .flabel span{text-transform:none;letter-spacing:0;font-weight:600}
+  .bankwarn{display:none;background:#fdf0d5;border:1px solid #e8cf8f;color:#7a5600;border-radius:10px;padding:10px 14px;font-weight:700;font-size:.9rem;margin-bottom:12px}
+  .bankwarn.show{display:block}
+
+  input[type=date]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit;outline:none;background:#fff}
+  input[type=date]:focus{border-color:var(--blue)}
+  .addgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
+  .addgrid label{margin-top:0}
+  @media(max-width:560px){.addgrid{grid-template-columns:1fr}}
+
+  .stockrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .stockrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .stockrow .who{font-weight:800;color:var(--navy)}
+  .stockrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .stockbar{height:10px;background:#e8edf6;border-radius:999px;overflow:hidden;margin-top:10px}
+  .stockbar i{display:block;height:100%;border-radius:999px;transition:width .7s ease}
+  .qtyctl{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .qtybtn{width:34px;height:34px;border-radius:50%;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:1.15rem;font-weight:800;cursor:pointer;line-height:1}
+  .qtybtn:hover{background:#eef3ff}
+  .qtycount{font-weight:800;color:var(--navy);font-size:1.15rem;min-width:34px;text-align:center}
+  .qtyhint{color:var(--muted);font-size:.85rem;font-weight:600}
+  .formmsg{display:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:.92rem;margin-top:12px}
+  .formmsg.show{display:block}
+  .formmsg.err{background:#fbe3e7;border:1px solid #e5a3ae;color:#7a1626}
+  .formmsg.ok{background:#e3f5ea;border:1px solid #9fd8b8;color:#0d5c33}
+  input.invalid{border-color:var(--red)!important;outline:2px solid rgba(178,34,52,.35)}
+  .stockrow.flash{animation:flashrow 1.6s ease}
+  @keyframes flashrow{0%{background:#fff3cf;border-color:var(--gold)}100%{background:#fbfdff}}
+  .posgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:6px 0 4px}
+  .posbtn{background:#fff;color:var(--navy);border:2px solid var(--line);border-radius:12px;padding:13px 8px;font-weight:800;cursor:pointer;font-size:.98rem}
+  .posbtn:hover{border-color:var(--blue)}
+  .posbtn.active{border-color:var(--red);background:#fdf1f3}
+  .posstatus{font-weight:800;color:var(--navy);margin-top:14px}
+  .parinput{width:64px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:.92rem;font-family:inherit;font-weight:800;color:var(--navy);text-align:center}
+
+  .daygroup{margin-bottom:18px}
+  .dayhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+  .dayhead h3{color:var(--navy);font-size:1rem}
+  .shiftrow{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:10px;background:#fbfdff}
+  .shiftrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .shiftrow .who{font-weight:800;color:var(--navy)}
+  .shiftrow .what{color:var(--muted);font-size:.9rem;margin-top:2px}
+  .shiftrow.flash{animation:flashrow 1.6s ease}
+  input[type=time]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit;outline:none;background:#fff}
+  input[type=time]:focus{border-color:var(--blue)}
+  .replymsg{display:none;background:#fbe3e7;color:#7a1626;border-top:1px solid #e5a3ae;padding:8px 14px;font-size:.86rem;font-weight:700}
+  .replymsg.show{display:block}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="https://manbotservices.com"><img src="manbot-avatar.webp" alt="ManBot avatar">Man<span>Bot</span></a>
+    <nav><a href="https://manbotservices.com#pricing">Pricing</a><a href="https://manbotservices.com#contact">Contact</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <img class="hero-avatar" src="manbot-avatar.webp" alt="ManBot avatar" style="width:130px;height:150px;object-fit:cover;object-position:50% 5%;border-radius:16px;margin-bottom:14px">
+    <h1>Shift Reminder &amp; Swap Board</h1>
+    <p>Crew reminded before every shift, swaps handled without the group-text chaos — nobody no-shows because they forgot, and nobody scrambles because someone called out.</p>
+    <span class="price-tag">$15/mo · BOGO mix-and-match · in All Access $149/mo</span>
+  </div>
+</div>
+
+<div class="wrap demo">
+  <div>
+    <div class="phone">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="callbar">
+          <div class="who" id="bizDisplay">Sunset Diner</div>
+          <div class="num">Crew board · reminders &amp; swaps</div>
+          <div class="state" id="state">The week is posted — hit “Run the week”</div>
+        </div>
+        <div class="msgs" id="msgs">
+          <div class="bubble sys">Five crew members, twelve shifts, one family thing that needs a swap, and one confirmation that comes in late. Run the week and watch ManBot keep every shift covered.</div>
+        </div>
+        <p class="replymsg" id="replyMsg" role="alert"></p>
+        <div class="replybar">
+          <input id="replyInput" type="text" placeholder="Reply as crew…">
+          <button id="replyBtn" type="button">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h2>Try it</h2>
+      <p class="hint">Post the week once. ManBot reminds each crew member, collects confirmations, and when life happens, offers the open shift to qualified crew until somebody claims it.</p>
+      <p class="hint" id="boardLine" style="font-weight:800;color:var(--navy)"></p>
+      <button class="bigbtn" id="sendBtn" type="button">🗓️ Run the week</button>
+      <button class="ghostbtn" id="saveBtn" type="button">💾 Save week board</button>
+      <button class="ghostbtn" id="loadBtn" type="button">📂 Load week board</button>
+      <input type="file" id="fileInput" accept=".csv,text/csv" style="display:none">
+      <p class="formmsg" id="fileMsg" role="alert"></p>
+      <button class="ghostbtn" id="resetBtn" type="button">Reset demo</button>
+      <p class="hint">Your week board is yours — save it as a file, load it back any time, or load a simple spreadsheet with name, date, start, end, status columns. Opens in Excel or Sheets.</p>
+      <p class="formmsg" id="runMsg" role="alert"></p>
+      <p class="hint" id="status" style="margin:14px 0 0" role="status">Ready.</p>
+      <div class="counters">
+        <div class="counter"><div class="n" id="cReminders">0</div><div class="l">Reminders sent</div></div>
+        <div class="counter"><div class="n" id="cConfirmed">0</div><div class="l">Shifts confirmed</div></div>
+        <div class="counter"><div class="n" id="cSwaps">0</div><div class="l">Swaps covered</div></div>
+      </div>
+      <p class="hint" style="margin-top:12px">Or reply in the phone as crew — try “I need to swap my shift”, “Confirmed, see you then”, “thank you”, or “STOP”.</p>
+    </div>
+
+    <div class="panel">
+      <h2>🗓️ The week board</h2>
+      <p class="hint">Monday through Sunday, in date order. Watch each tag move as reminders, confirmations, and the swap come in:</p>
+      <div id="boardList"></div>
+      <h2 style="margin-top:20px;font-size:1.05rem">Add a shift</h2>
+      <p class="hint">Somebody picking up extra hours? Put it on the board:</p>
+      <div class="addgrid">
+        <div><label for="addName">Crew member</label><input type="text" id="addName" placeholder="e.g. Rosa"></div>
+        <div><label for="addDate">Date</label><input type="date" id="addDate"></div>
+        <div><label for="addStart">Start</label><input type="time" id="addStart"></div>
+      </div>
+      <label for="addEnd">End</label>
+      <input type="time" id="addEnd">
+      <button class="ghostbtn" id="addBtn" type="button">➕ Add to board</button>
+      <p class="formmsg" id="addMsg" role="alert"></p>
+    </div>
+
+    <div class="panel">
+      <h2>🔔 Flagged for you</h2>
+      <p class="hint">Anything ManBot can’t answer lands here for a real person — acknowledged politely, never guessed at:</p>
+      <div id="ownerBox"><div class="empty">Nothing flagged yet — anything ManBot can’t answer will land here.</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Settings the business sets once</h2>
+      <p class="hint">Your reminder timing, your words. Try it with your own business name.</p>
+      <label for="bizName">Business name</label>
+      <input type="text" id="bizName" value="Sunset Diner">
+      <label for="timingSel">Remind crew…</label>
+      <select id="timingSel">
+        <option value="evening" selected>The evening before</option>
+        <option value="morning">The morning of</option>
+        <option value="both">Both evening before and morning of</option>
+      </select>
+      <label for="tpl-reminder">⏰ Shift reminder <span style="color:var(--muted);font-weight:600">({business}, {name}, {date} and {shift} fill in automatically)</span></label>
+      <textarea id="tpl-reminder" rows="3">Hi {name} — friendly reminder from {business}: you’re on {date}, {shift}. Reply CONFIRM so we know you’ve got it. Thanks!</textarea>
+      <label for="tpl-swap">🔁 Swap offer <span style="color:var(--muted);font-weight:600">({business}, {name}, {date} and {shift} fill in automatically)</span></label>
+      <textarea id="tpl-swap" rows="3">Hi {name} — {business} has an open shift {date}, {shift}, and you’re qualified to cover it. Want it? Reply CLAIM and it’s yours.</textarea>
+      <label class="check"><input type="checkbox" id="remindersToggle" checked> Shift reminders &amp; confirmation nudges</label>
+      <p class="hint" style="margin-top:8px">With reminders on, nobody has to remember the board from memory. Switch them off, run the week again, and watch a forgotten shift turn into a no-show.</p>
+      <p class="formmsg" id="settingsMsg" role="alert"></p>
+      <p class="hint" style="margin-top:14px">Runs locally on your device — no AI hype. You stay in control of the board.</p>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <h2>Every shift covered, every week?</h2>
+      <p class="hint">$15/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $149/mo. Pair it with the $99 Top Tier Bundle — first 100 customers lock that bundle at $79/mo for life.</p>
+      <a class="bigbtn" href="mailto:aaron@manbotservices.com?subject=Shift%20Board%20for%20my%20business">Get Shift Board</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap pitch">
+  <div class="panel"><h2>⏰ Nobody forgets</h2><p class="hint">Every crew member gets a friendly heads-up in your words, then confirms with one reply — so you know the shift is covered before the day starts.</p></div>
+  <div class="panel"><h2>🔁 Swaps without chaos</h2><p class="hint">A call-out becomes an offer to qualified crew, not twenty group texts. First claim wins, both people get notified, and the board updates itself.</p></div>
+  <div class="panel"><h2>🙋 Late confirmations chased kindly</h2><p class="hint">No reply yet? ManBot sends one gentle nudge while there is still time to fix it — not after the shift was supposed to start.</p></div>
+  <div class="panel"><h2>🗓️ The board stays yours</h2><p class="hint">Save the week as a file, load it back, or bring a simple spreadsheet. Your crew list and your hours stay on your device.</p></div>
+</div>
+
+<section class="trustbar" aria-label="ManBot values">
+  <div class="tb-title">Built Different</div>
+  <ul>
+    <li>Private &amp; Secure</li>
+    <li>No Data Harvesting</li>
+    <li>No Data-Center Clouds</li>
+    <li>No Electric-Grid Spikes</li>
+  </ul>
+  <p>ManBot runs lean and local-minded: your customer data stays yours, nothing is harvested or sold, and smart automation does the work without giant data centers straining the grid.</p>
+</section>
+<footer>
+  <div class="wrap">ManBot (Aaron Villa) · <a href="https://manbotservices.com" style="color:#cfe0ff">manbotservices.com</a> · aaron@manbotservices.com</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var msgs=document.getElementById('msgs'),
+      state=document.getElementById('state'),
+      status=document.getElementById('status'),
+      sendBtn=document.getElementById('sendBtn'),
+      resetBtn=document.getElementById('resetBtn'),
+      loadBtn=document.getElementById('loadBtn'),
+      fileInput=document.getElementById('fileInput'),
+      replyInput=document.getElementById('replyInput'),
+      replyBtn=document.getElementById('replyBtn'),
+      boardList=document.getElementById('boardList'),
+      ownerBox=document.getElementById('ownerBox'),
+      toast=document.getElementById('toast'),
+      bizDisplay=document.getElementById('bizDisplay');
+  var timers=[], running=false, flagCount=0, optedOut=false;
+  var counts={reminders:0,confirmed:0,swaps:0};
+
+  // Real calendar dates, always chronological top-to-bottom.
+  var DAYNAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function fmtDate(d){return DAYNAMES[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate();}
+  function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+  function isoDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function parseISODate(s){
+    var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||'').trim());
+    if(!m)return null;
+    var d=new Date(+m[1],+m[2]-1,+m[3]);
+    return isoDate(d)===s.trim()?d:null;
+  }
+  function nextMonday(){
+    var t=new Date(),d=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+    var add=((8-d.getDay())%7)||7;
+    return addDays(d,add);
+  }
+
+  // === PURE HELPERS START ===
+  function fillTemplate(t,vals){
+    return String(t)
+      .replace(/\{business\}/g,vals.business||'')
+      .replace(/\{name\}/g,vals.name||'')
+      .replace(/\{date\}/g,vals.date||'')
+      .replace(/\{shift\}/g,vals.shift||'');
+  }
+  var STATUS_LABELS={
+    scheduled:'SCHEDULED',reminded:'REMINDED',confirmed:'CONFIRMED ✓',
+    swap:'SWAP REQUESTED',covered:'COVERED ✓',noshow:'NO-SHOW ✖'
+  };
+  function timeToMinutes(s){
+    var m=/^(\d{1,2}):(\d{2})(?:\s*([AaPp][Mm]))?$/.exec(String(s||'').trim());
+    if(!m)return null;
+    var h=+m[1],min=+m[2],ap=m[3]?m[3].toUpperCase():null;
+    if(min>59)return null;
+    if(ap){
+      if(h<1||h>12)return null;
+      if(ap==='PM'&&h!==12)h+=12;
+      if(ap==='AM'&&h===12)h=0;
+    }else if(h>23)return null;
+    return h*60+min;
+  }
+  function minutesToTime(n){
+    return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  }
+  function fmtTime(s){
+    var n=timeToMinutes(s);
+    if(n===null)return String(s||'');
+    var h=Math.floor(n/60),min=n%60,ap=h>=12?'PM':'AM',h12=h%12||12;
+    return h12+(min?':'+String(min).padStart(2,'0'):'')+' '+ap;
+  }
+  function shiftLabel(sh){return fmtTime(sh.start)+'–'+fmtTime(sh.end);}
+  function overlaps(a,b){
+    return a.date===b.date&&timeToMinutes(a.start)<timeToMinutes(b.end)&&
+      timeToMinutes(b.start)<timeToMinutes(a.end);
+  }
+  function sortShifts(list){
+    return list.slice().sort(function(a,b){
+      return a.date<b.date?-1:a.date>b.date?1:
+        timeToMinutes(a.start)-timeToMinutes(b.start)||
+        String(a.name).localeCompare(String(b.name));
+    });
+  }
+  function validateAddShift(fields,existing){
+    var name=String(fields.name||'').trim();
+    var date=String(fields.date||'').trim();
+    var start=String(fields.start||'').trim();
+    var end=String(fields.end||'').trim();
+    if(!name)return {ok:false,field:'addName',error:'⚠ Who is working this shift? Add the crew member’s name first.'};
+    if(!parseISODate(date))return {ok:false,field:'addDate',error:'⚠ Pick a real date for '+name+'’s shift.'};
+    if(timeToMinutes(start)===null)return {ok:false,field:'addStart',error:'⚠ What time does '+name+' start? Pick a start time.'};
+    if(timeToMinutes(end)===null)return {ok:false,field:'addEnd',error:'⚠ What time does '+name+' finish? Pick an end time.'};
+    if(timeToMinutes(end)<=timeToMinutes(start))return {ok:false,field:'addEnd',error:'⚠ The end time has to be after the start time for '+name+'’s shift.'};
+    var candidate={name:name,date:date,start:minutesToTime(timeToMinutes(start)),
+      end:minutesToTime(timeToMinutes(end)),status:'scheduled',assignedTo:name};
+    var clash=(existing||[]).some(function(sh){
+      return String(sh.assignedTo||sh.name).toLowerCase()===name.toLowerCase()&&overlaps(candidate,sh);
+    });
+    if(clash)return {ok:false,field:'addStart',error:'⚠ '+name+' already has a shift overlapping that time — pick a different time or crew member.'};
+    return {ok:true,shift:candidate};
+  }
+  function qualifiedCrew(shifts,shift){
+    var names=[];
+    shifts.forEach(function(sh){
+      var n=sh.assignedTo||sh.name;
+      if(names.indexOf(n)===-1)names.push(n);
+    });
+    return names.filter(function(n){
+      if(n.toLowerCase()===String(shift.assignedTo||shift.name).toLowerCase())return false;
+      return !shifts.some(function(sh){
+        return String(sh.assignedTo||sh.name).toLowerCase()===n.toLowerCase()&&overlaps(shift,sh);
+      });
+    });
+  }
+  function chooseSwap(shifts){
+    var sorted=sortShifts(shifts);
+    var preferred=sorted.slice().reverse().filter(function(sh){
+      return String(sh.name).toLowerCase()==='sarah'&&qualifiedCrew(sorted,sh).length;
+    })[0];
+    if(preferred)return preferred;
+    for(var i=Math.min(7,sorted.length-1);i>=0;i--){
+      if(qualifiedCrew(sorted,sorted[i]).length)return sorted[i];
+    }
+    return null;
+  }
+  function chooseLate(shifts,swapShift){
+    var sorted=sortShifts(shifts);
+    var preferred=sorted.filter(function(sh){
+      return sh!==swapShift&&String(sh.name).toLowerCase()==='james'&&
+        (!swapShift||sh.date===swapShift.date);
+    })[0];
+    if(preferred)return preferred;
+    return sorted.filter(function(sh){return sh!==swapShift;})[0]||null;
+  }
+  // Pure week simulation. The page plays these dated events back in order,
+  // so the counters on screen are exactly the counters tested here.
+  function simulateWeek(input,opts){
+    var remindersOn=!opts||opts.remindersOn!==false;
+    var timing=(opts&&opts.timing)||'evening';
+    var shifts=sortShifts(input.map(function(sh){
+      return {name:sh.name,date:sh.date,start:sh.start,end:sh.end,
+        status:'scheduled',assignedTo:sh.name};
+    }));
+    var swapShift=chooseSwap(shifts);
+    var claimant=null;
+    if(swapShift){
+      var qualified=qualifiedCrew(shifts,swapShift);
+      claimant=qualified.indexOf('Emily')>-1?'Emily':qualified[0];
+    }
+    var lateShift=chooseLate(shifts,swapShift);
+    var events=[],seq=0;
+    var counts={reminders:0,confirmed:0,swaps:0};
+    function dateOf(sh){return parseISODate(sh.date);}
+    function eventDate(sh,offset){return isoDate(addDays(dateOf(sh),offset));}
+    function push(date,time,kind,data){
+      var ev={date:date,time:time,seq:seq++,kind:kind};
+      Object.keys(data||{}).forEach(function(k){ev[k]=data[k];});
+      events.push(ev);return ev;
+    }
+    function groupByDate(){
+      var groups={},order=[];
+      shifts.forEach(function(sh){
+        if(!groups[sh.date]){groups[sh.date]=[];order.push(sh.date);}
+        groups[sh.date].push(sh);
+      });
+      return order.map(function(date){return {date:date,shifts:groups[date]};});
+    }
+    var groups=groupByDate();
+    groups.forEach(function(group){
+      var first=group.shifts[0];
+      if(remindersOn&&(timing==='evening'||timing==='both')){
+        var evening=group.shifts.slice();
+        counts.reminders+=evening.length;
+        push(eventDate(first,-1),19*60,'reminders',{
+          timing:'evening',shiftDate:group.date,
+          items:evening.map(function(sh){return {shift:sh,to:sh.assignedTo};}),
+          count:evening.length
+        });
+      }
+      if(swapShift&&group.date===swapShift.date){
+        var qualified=qualifiedCrew(shifts,swapShift);
+        push(eventDate(swapShift,-1),19*60+10,'swap-request',{shift:swapShift,from:swapShift.assignedTo});
+        push(eventDate(swapShift,-1),19*60+15,'swap-offer',{
+          shift:swapShift,to:qualified,claimant:claimant
+        });
+        push(eventDate(swapShift,-1),19*60+25,'swap-covered',{
+          shift:swapShift,from:swapShift.assignedTo,to:claimant
+        });
+        counts.swaps++;
+        if(remindersOn&&(timing==='evening'||timing==='both')){
+          counts.reminders++;
+          push(eventDate(swapShift,-1),19*60+30,'reminders',{
+            timing:'replacement',shiftDate:group.date,
+            items:[{shift:swapShift,to:claimant}],count:1
+          });
+        }
+      }
+      if(remindersOn&&(timing==='morning'||timing==='both')){
+        var morning=group.shifts.map(function(sh){
+          return {shift:sh,to:sh===swapShift?claimant:sh.assignedTo};
+        });
+        counts.reminders+=morning.length;
+        push(group.date,6*60+30,'reminders',{
+          timing:'morning',shiftDate:group.date,items:morning,count:morning.length
+        });
+      }
+      var confirming=group.shifts.filter(function(sh){
+        return !(remindersOn&&sh===lateShift)&&!(!remindersOn&&sh===lateShift);
+      });
+      if(confirming.length){
+        counts.confirmed+=confirming.length;
+        push(group.date,7*60,'confirmations',{
+          shifts:confirming.map(function(sh){
+            return {shift:sh,by:sh===swapShift?claimant:sh.assignedTo,
+              covered:sh===swapShift};
+          }),count:confirming.length
+        });
+      }
+      if(lateShift&&group.date===lateShift.date){
+        if(remindersOn){
+          counts.reminders++;
+          push(group.date,Math.max(0,timeToMinutes(lateShift.start)-45),'nudge',{shift:lateShift,to:lateShift.assignedTo});
+          counts.confirmed++;
+          push(group.date,Math.max(0,timeToMinutes(lateShift.start)-30),'late-confirm',{shift:lateShift,by:lateShift.assignedTo});
+        }else{
+          push(group.date,timeToMinutes(lateShift.start)+15,'noshow',{shift:lateShift,by:lateShift.assignedTo});
+        }
+      }
+    });
+    events.sort(function(a,b){
+      return a.date<b.date?-1:a.date>b.date?1:a.time-b.time||a.seq-b.seq;
+    });
+    shifts.forEach(function(sh){
+      if(sh===swapShift){sh.status='covered';sh.assignedTo=claimant;}
+      else if(!remindersOn&&sh===lateShift){sh.status='noshow';}
+      else{sh.status='confirmed';}
+    });
+    return {events:events,shifts:shifts,counts:counts,
+      swapShift:swapShift,claimant:claimant,lateShift:lateShift};
+  }
+  // CSV reading/writing for the week board file.
+  function parseCSV(text){
+    if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+    var rows=[],row=[],cell='',inQ=false,i,c;
+    for(i=0;i<text.length;i++){
+      c=text[i];
+      if(inQ){
+        if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else{inQ=false;}}
+        else{cell+=c;}
+      }else if(c==='"'&&cell===''){inQ=true;}
+      else if(c===','){row.push(cell);cell='';}
+      else if(c==='\r'){if(text[i+1]==='\n')i++;row.push(cell);cell='';rows.push(row);row=[];}
+      else if(c==='\n'){row.push(cell);cell='';rows.push(row);row=[];}
+      else{cell+=c;}
+    }
+    if(inQ)throw new Error('unclosed quote — a field starts with " but never closes');
+    if(cell!==''||row.length){row.push(cell);rows.push(row);}
+    return rows;
+  }
+  function buildBoardCSV(list,biz){
+    function esc(s){return '"'+String(s).replace(/"/g,'""')+'"';}
+    var lines=[];
+    lines.push(esc(biz+' — Week Board'));
+    lines.push(esc(list.length+' shifts posted'));
+    lines.push('');
+    lines.push(['Name','Date','Start','End','Status','Assigned To'].map(esc).join(','));
+    sortShifts(list).forEach(function(sh){
+      lines.push([esc(sh.name),esc(sh.date),esc(sh.start),esc(sh.end),
+        esc(STATUS_LABELS[sh.status]||sh.status),esc(sh.assignedTo||sh.name)].join(','));
+    });
+    lines.push('');
+    lines.push(esc('Generated locally by ManBot Shift Board — your crew board stays yours. No data harvesting, ever.'));
+    return lines.join('\r\n');
+  }
+  function parseBoardDate(s){
+    s=String(s||'').trim();
+    if(parseISODate(s))return s;
+    var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+    if(!m)return null;
+    var iso=m[3]+'-'+String(+m[1]).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0');
+    return parseISODate(iso)?iso:null;
+  }
+  function normalizeStatus(s){
+    var v=String(s||'').trim().toLowerCase().replace(/[✓✖]/g,'').trim();
+    if(!v||v==='scheduled')return 'scheduled';
+    if(v==='reminded')return 'reminded';
+    if(v==='confirmed')return 'confirmed';
+    if(v==='swap requested'||v==='swap')return 'swap';
+    if(v==='covered')return 'covered';
+    if(v==='no-show'||v==='no show'||v==='noshow')return 'noshow';
+    return null;
+  }
+  function shiftsFromRows(rows){
+    function clean(s){return String(s==null?'':s).trim();}
+    var headerIdx=-1,cols=null,i,lower;
+    for(i=0;i<rows.length;i++){
+      lower=rows[i].map(function(c){return clean(c).toLowerCase();});
+      if(lower.indexOf('name')>-1&&lower.indexOf('date')>-1&&
+         lower.indexOf('start')>-1&&lower.indexOf('end')>-1){
+        headerIdx=i;
+        cols={name:lower.indexOf('name'),date:lower.indexOf('date'),
+          start:lower.indexOf('start'),end:lower.indexOf('end'),
+          status:lower.indexOf('status'),assigned:lower.indexOf('assigned to')};
+        break;
+      }
+    }
+    var data;
+    if(headerIdx>-1){data=rows.slice(headerIdx+1);}
+    else{
+      cols={name:0,date:1,start:2,end:3,status:4,assigned:-1};
+      data=rows;
+      var wide=data.some(function(r){return r.length>=4&&clean(r[0])!=='';});
+      if(!wide)throw new Error('no name/date/start/end columns found — each row needs at least a crew name, date, start, and end');
+    }
+    var list=[],rowNum=0;
+    data.forEach(function(r){
+      rowNum++;
+      var cells=r.map(clean);
+      if(cells.every(function(c){return c==='';}))return;
+      if(cells[0].toLowerCase().indexOf('generated locally')===0)return;
+      function get(idx){return idx>-1&&idx<cells.length?cells[idx]:'';}
+      var name=get(cols.name);
+      if(!name)throw new Error('row '+rowNum+' has no crew name');
+      var date=parseBoardDate(get(cols.date));
+      if(!date)throw new Error('row '+rowNum+' ('+name+') has an unreadable date "'+get(cols.date)+'" — use YYYY-MM-DD');
+      var startMin=timeToMinutes(get(cols.start));
+      if(startMin===null)throw new Error('row '+rowNum+' ('+name+') has an unreadable start time "'+get(cols.start)+'"');
+      var endMin=timeToMinutes(get(cols.end));
+      if(endMin===null)throw new Error('row '+rowNum+' ('+name+') has an unreadable end time "'+get(cols.end)+'"');
+      if(endMin<=startMin)throw new Error('row '+rowNum+' ('+name+') ends before it starts');
+      var status=normalizeStatus(get(cols.status));
+      if(status===null)throw new Error('row '+rowNum+' ('+name+') has an unknown status "'+get(cols.status)+'"');
+      var assigned=get(cols.assigned)||name;
+      var shift={name:name,date:date,start:minutesToTime(startMin),
+        end:minutesToTime(endMin),status:status,assignedTo:assigned};
+      var clash=list.some(function(sh){
+        return String(sh.assignedTo).toLowerCase()===assigned.toLowerCase()&&overlaps(shift,sh);
+      });
+      if(clash)throw new Error('row '+rowNum+' ('+assigned+') overlaps another shift for the same crew member');
+      list.push(shift);
+    });
+    if(!list.length)throw new Error('no shifts found in that file');
+    return {list:sortShifts(list)};
+  }
+  // === PURE HELPERS END ===
+
+  var weekStart=nextMonday();
+  function defaultShifts(){
+    var plan=[
+      [0,'Maria','07:00','15:00'],[0,'James','15:00','23:00'],
+      [1,'Sarah','07:00','15:00'],[1,'Carlos','15:00','23:00'],
+      [2,'Emily','07:00','15:00'],[2,'Maria','15:00','23:00'],
+      [3,'James','07:00','15:00'],[3,'Sarah','15:00','23:00'],
+      [4,'Carlos','07:00','15:00'],[4,'Emily','15:00','23:00'],
+      [5,'Maria','09:00','17:00'],[6,'James','09:00','17:00']
+    ];
+    return plan.map(function(p){
+      return {name:p[1],date:isoDate(addDays(weekStart,p[0])),
+        start:p[2],end:p[3],status:'scheduled',assignedTo:p[1]};
+    });
+  }
+  var shifts=defaultShifts();
+
+  function later(fn,ms){timers.push(setTimeout(fn,ms));}
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function scrollMsgs(){msgs.scrollTop=msgs.scrollHeight;}
+  function bubble(text,cls){
+    var d=document.createElement('div');d.className='bubble '+cls;d.textContent=text;
+    msgs.appendChild(d);scrollMsgs();return d;
+  }
+  function bizName(){return document.getElementById('bizName').value.trim()||'Your Business';}
+  function showToast(text){
+    toast.textContent=text;toast.classList.add('show');
+    later(function(){toast.classList.remove('show');},4200);
+  }
+  function setState(text,cls){state.textContent=text;state.className='state '+cls;}
+  function setStatus(text){status.textContent=text;}
+  function formMsg(id,text,ok){
+    var el=document.getElementById(id);
+    el.textContent=text;
+    el.className='formmsg show '+(ok?'ok':'err');
+  }
+  function clearFormMsg(id){document.getElementById(id).className='formmsg';}
+  function refreshCounters(){
+    document.getElementById('cReminders').textContent=counts.reminders;
+    document.getElementById('cConfirmed').textContent=counts.confirmed;
+    document.getElementById('cSwaps').textContent=counts.swaps;
+  }
+  function tagClass(s){
+    return s==='confirmed'||s==='covered'?'tag green':
+           s==='reminded'?'tag blue':
+           s==='swap'?'tag amber':
+           s==='noshow'?'tag red':'tag grey';
+  }
+  function crewNames(){
+    var names=[];
+    shifts.forEach(function(sh){
+      var n=sh.assignedTo||sh.name;
+      if(names.indexOf(n)===-1)names.push(n);
+    });
+    return names;
+  }
+  function renderBoard(flashShift){
+    shifts=sortShifts(shifts);
+    boardList.innerHTML='';
+    var groups={},order=[];
+    shifts.forEach(function(sh){
+      if(!groups[sh.date]){groups[sh.date]=[];order.push(sh.date);}
+      groups[sh.date].push(sh);
+    });
+    order.forEach(function(date){
+      var group=document.createElement('div');group.className='daygroup';
+      var head=document.createElement('div');head.className='dayhead';
+      head.innerHTML='<h3></h3><span class="daybadge"></span>';
+      head.querySelector('h3').textContent=fmtDate(parseISODate(date));
+      head.querySelector('.daybadge').textContent=groups[date].length+(groups[date].length===1?' SHIFT':' SHIFTS');
+      group.appendChild(head);
+      groups[date].forEach(function(sh){
+        var d=document.createElement('div');
+        d.className='shiftrow'+(flashShift===sh?' flash':'');
+        d.innerHTML='<div class="top"><span class="who"></span><span class="'+tagClass(sh.status)+'">'+STATUS_LABELS[sh.status]+'</span></div><div class="what"></div>';
+        d.querySelector('.who').textContent=sh.assignedTo||sh.name;
+        d.querySelector('.what').textContent=shiftLabel(sh)+
+          (sh.assignedTo&&sh.assignedTo!==sh.name?' · covering for '+sh.name:'')+
+          (sh.status==='swap'?' · waiting for a qualified claim':'');
+        group.appendChild(d);
+        if(flashShift===sh&&d.scrollIntoView){
+          later(function(){d.scrollIntoView({block:'nearest',behavior:'smooth'});},50);
+        }
+      });
+      boardList.appendChild(group);
+    });
+    var attention=shifts.filter(function(sh){
+      return sh.status==='swap'||sh.status==='noshow';
+    }).length;
+    document.getElementById('boardLine').textContent=
+      '🗓️ '+crewNames().length+' crew · '+shifts.length+' shifts · week of '+fmtDate(weekStart)+
+      (attention?' · ⚠️ '+attention+' needing attention':' · every shift on the board');
+  }
+  function sendBiz(text){
+    var t=document.createElement('div');t.className='typing';t.textContent='•••';
+    msgs.appendChild(t);scrollMsgs();
+    later(function(){t.remove();bubble(text,'biz');},800);
+  }
+  function templateValues(name,sh){
+    return {business:bizName(),name:name,
+      date:fmtDate(parseISODate(sh.date)),shift:shiftLabel(sh)};
+  }
+  function reminderMessage(name,sh){
+    return fillTemplate(document.getElementById('tpl-reminder').value.trim(),
+      templateValues(name,sh));
+  }
+  function swapMessage(name,sh){
+    return fillTemplate(document.getElementById('tpl-swap').value.trim(),
+      templateValues(name,sh));
+  }
+  function validateSettings(showInline){
+    var checks=[
+      {id:'bizName',ok:!!document.getElementById('bizName').value.trim(),
+       error:'⚠ Add your business name in Settings first.'},
+      {id:'tpl-reminder',ok:!!document.getElementById('tpl-reminder').value.trim(),
+       error:'⚠ Your shift reminder message is empty — write it in Settings first.'},
+      {id:'tpl-swap',ok:!!document.getElementById('tpl-swap').value.trim(),
+       error:'⚠ Your swap offer message is empty — write it in Settings first.'}
+    ];
+    for(var i=0;i<checks.length;i++){
+      var field=document.getElementById(checks[i].id);
+      field.classList.toggle('invalid',!checks[i].ok);
+      if(!checks[i].ok){
+        if(showInline){
+          formMsg('settingsMsg',checks[i].error,false);
+          formMsg('runMsg',checks[i].error,false);
+          setStatus(checks[i].error);showToast(checks[i].error);field.focus();
+        }
+        return false;
+      }
+    }
+    if(!shifts.length){
+      var emptyError='⚠ Your week board is empty — add a shift or load a week board first.';
+      if(showInline){
+        formMsg('runMsg',emptyError,false);
+        setStatus(emptyError);showToast(emptyError);
+      }
+      return false;
+    }
+    clearFormMsg('settingsMsg');clearFormMsg('runMsg');
+    return true;
+  }
+  function flagForOwner(who,text,when){
+    flagCount++;
+    if(flagCount===1)ownerBox.innerHTML='';
+    var d=document.createElement('div');d.className='lead';
+    d.style.borderLeftColor='var(--gold)';
+    d.innerHTML='<div class="top"><span class="name"></span><span class="tag amber">FLAGGED FOR YOU</span></div>'+
+      '<div class="when"></div><div class="msg"></div>';
+    d.querySelector('.name').textContent=who;
+    d.querySelector('.when').textContent=when+' · needs a real person';
+    d.querySelector('.msg').textContent='“'+text+'”';
+    ownerBox.appendChild(d);
+  }
+  function namesAndShifts(items){
+    return items.map(function(item){
+      return item.to+' ('+shiftLabel(item.shift)+')';
+    }).join(', ');
+  }
+
+  sendBtn.addEventListener('click',function(){
+    if(running)return;
+    if(!validateSettings(true))return;
+    clearTimers();running=true;
+    sendBtn.disabled=true;
+    bizDisplay.textContent=bizName();
+    msgs.innerHTML='';
+    counts={reminders:0,confirmed:0,swaps:0};refreshCounters();
+    shifts.forEach(function(sh){sh.status='scheduled';sh.assignedTo=sh.name;});
+    renderBoard();
+    var remindersOn=document.getElementById('remindersToggle').checked;
+    var timing=document.getElementById('timingSel').value;
+    var sim=simulateWeek(shifts,{remindersOn:remindersOn,timing:timing});
+    // Playback mutates the visible board; sim.shifts holds the tested end state.
+    var visibleByKey={};
+    shifts.forEach(function(sh){
+      visibleByKey[sh.name+'|'+sh.date+'|'+sh.start]=sh;
+    });
+    function visible(sh){
+      return visibleByKey[sh.name+'|'+sh.date+'|'+sh.start]||sh;
+    }
+    bubble('The week of '+fmtDate(weekStart)+' at '+bizName()+' — reminders, confirmations, and one swap, in date order.'+
+      (remindersOn?'':' Reminders are OFF this run — watch what happens.'),'sys');
+    setState('Running the week…','wait');
+    setStatus(remindersOn?
+      'ManBot is reminding crew and collecting confirmations — the swap board is standing by.':
+      'Reminders are off — crew are relying on memory this week.');
+
+    var idx=0,lastDate=null;
+    function playNext(){
+      if(idx>=sim.events.length){
+        later(function(){
+          running=false;sendBtn.disabled=false;
+          if(!remindersOn&&sim.lateShift){
+            setState('✖ Week done: '+sim.lateShift.name+' no-showed — owner scrambling','');
+            setStatus('Week done with reminders off: '+counts.reminders+' reminders, '+
+              counts.confirmed+' shifts confirmed, '+counts.swaps+' swap covered — but '+
+              sim.lateShift.name+' forgot '+fmtDate(parseISODate(sim.lateShift.date))+' '+
+              shiftLabel(sim.lateShift)+'. That is the cost of no reminder: an empty station, a scrambling owner, and customers waiting.');
+            showToast('✖ No-show: '+sim.lateShift.name+' forgot the shift — that’s what reminders prevent.');
+            bubble('Week wrapped at '+bizName()+' — with a no-show nobody saw coming. Switch reminders on and run it again.','sys');
+          }else{
+            setState('✅ Week done: '+counts.reminders+' reminders, '+counts.confirmed+' confirmed, '+counts.swaps+' swap covered','live');
+            setStatus('Done: '+counts.reminders+' reminders sent, '+counts.confirmed+
+              ' shifts confirmed, '+counts.swaps+' swap covered — every shift staffed, no group-text chaos.');
+            showToast('🗓️ Week done: every shift confirmed, swap covered.');
+            bubble('Week wrapped at '+bizName()+' — every shift covered, including the swap.','sys');
+          }
+          renderBoard();
+        },1600);
+        return;
+      }
+      var ev=sim.events[idx++];
+      if(ev.date!==lastDate){
+        bubble('— '+fmtDate(parseISODate(ev.date)).toUpperCase()+' —','sys');
+        lastDate=ev.date;
+      }
+      if(ev.kind==='reminders'){
+        counts.reminders+=ev.count;refreshCounters();
+        ev.items.forEach(function(item){
+          var sh=visible(item.shift);
+          if(sh.status==='scheduled')sh.status='reminded';
+        });
+        renderBoard();
+        var when=ev.timing==='morning'?'Morning-of reminder':'Evening-before reminder';
+        if(ev.timing==='replacement')when='Reminder to the covering crew member';
+        bubble('⏰ '+when+' sent to '+namesAndShifts(ev.items)+' for '+
+          fmtDate(parseISODate(ev.shiftDate))+'.','sys');
+        sendBiz(reminderMessage(ev.items[0].to,ev.items[0].shift));
+        setStatus('⏰ '+ev.count+(ev.count===1?' reminder':' reminders')+' sent for '+
+          fmtDate(parseISODate(ev.shiftDate))+'.');
+      }else if(ev.kind==='swap-request'){
+        var swapVisible=visible(ev.shift);swapVisible.status='swap';renderBoard();
+        bubble(ev.from+': I’m so sorry — a family thing came up. Can somebody cover my '+
+          fmtDate(parseISODate(ev.shift.date))+' '+shiftLabel(ev.shift)+' shift?','cust');
+        setStatus('🔁 '+ev.from+' requested a swap — ManBot is offering the shift to qualified crew.');
+        showToast('🔁 Swap requested: '+ev.from+' needs cover '+fmtDate(parseISODate(ev.shift.date))+'.');
+      }else if(ev.kind==='swap-offer'){
+        bubble('🔁 Swap board: open shift offered to '+ev.to.join(', ')+' — first claim wins.','sys');
+        sendBiz(swapMessage(ev.claimant,ev.shift));
+        setStatus('🔁 Open shift offered to '+ev.to.join(', ')+' — waiting for a claim.');
+      }else if(ev.kind==='swap-covered'){
+        counts.swaps++;refreshCounters();
+        var coveredVisible=visible(ev.shift);
+        coveredVisible.status='covered';coveredVisible.assignedTo=ev.to;renderBoard();
+        bubble(ev.to+': I’ll take it — claim!','cust');
+        later(function(){
+          sendBiz('You’re a lifesaver, '+ev.to+' — the '+fmtDate(parseISODate(ev.shift.date))+' '+
+            shiftLabel(ev.shift)+' shift is yours. '+ev.from+', you’re covered. Board updated. — '+bizName());
+        },900);
+        setStatus('✅ COVERED ✓ — '+ev.to+' claimed '+ev.from+'’s shift. Both notified, board updated.');
+        showToast('✅ Swap covered by '+ev.to+'.');
+      }else if(ev.kind==='confirmations'){
+        counts.confirmed+=ev.count;refreshCounters();
+        ev.shifts.forEach(function(item){
+          var sh=visible(item.shift);
+          sh.status=item.covered?'covered':'confirmed';
+          sh.assignedTo=item.by;
+        });
+        renderBoard();
+        bubble('✅ Confirmed for '+fmtDate(parseISODate(ev.date))+': '+
+          ev.shifts.map(function(item){
+            return item.by+' ('+shiftLabel(item.shift)+(item.covered?', covering':'')+')';
+          }).join(', ')+'.','sys');
+        setStatus('✅ '+ev.count+(ev.count===1?' shift':' shifts')+' confirmed for '+
+          fmtDate(parseISODate(ev.date))+'.');
+      }else if(ev.kind==='nudge'){
+        counts.reminders++;refreshCounters();
+        var nudgeVisible=visible(ev.shift);nudgeVisible.status='reminded';renderBoard();
+        bubble('⏰ No confirmation from '+ev.to+' yet for today '+shiftLabel(ev.shift)+
+          ' — one gentle morning nudge sent.','sys');
+        sendBiz('Morning, '+ev.to+' — just checking you’ve got today’s '+shiftLabel(ev.shift)+
+          ' shift at '+bizName()+'. Reply CONFIRM and we’re all set.');
+        setStatus('⏰ Gentle nudge sent to '+ev.to+' — still time to confirm or find cover.');
+      }else if(ev.kind==='late-confirm'){
+        counts.confirmed++;refreshCounters();
+        var lateVisible=visible(ev.shift);lateVisible.status='confirmed';renderBoard();
+        bubble(ev.by+': Confirmed — sorry, just saw it. On my way!','cust');
+        setStatus('✅ '+ev.by+' confirmed after the nudge — shift saved, no scramble.');
+        showToast('✅ '+ev.by+' confirmed — the nudge saved the shift.');
+      }else if(ev.kind==='noshow'){
+        var noShowVisible=visible(ev.shift);noShowVisible.status='noshow';renderBoard();
+        bubble('✖ NO-SHOW — '+ev.by+' never arrived for '+shiftLabel(ev.shift)+
+          '. No reminder, no confirmation, nobody knew until the shift started.','sys');
+        later(function(){
+          bubble('Owner: '+ev.by+' isn’t here and the station is empty — I’m calling everybody I know.','cust');
+          later(function(){
+            sendBiz('I’m so sorry — I completely forgot I was on today. I’ll be there as fast as I can. — '+ev.by);
+          },1100);
+        },1200);
+        setStatus('✖ '+ev.by+' no-showed — owner scrambling, station empty, customers waiting. That is the cost of no reminder.');
+        showToast('✖ No-show: '+ev.by+' forgot the shift.');
+      }
+      later(playNext,2500);
+    }
+    later(playNext,600);
+  });
+
+  // Add a shift — joins the board in date order, visibly. Every rejection
+  // shows inline right under the button and highlights the field to fix.
+  document.getElementById('addBtn').addEventListener('click',function(){
+    ['addName','addDate','addStart','addEnd'].forEach(function(id){
+      document.getElementById(id).classList.remove('invalid');
+    });
+    if(running){
+      var runningError='⚠ The week is running — let it finish, then add the shift.';
+      formMsg('addMsg',runningError,false);setStatus(runningError);showToast(runningError);
+      return;
+    }
+    var result=validateAddShift({
+      name:document.getElementById('addName').value,
+      date:document.getElementById('addDate').value,
+      start:document.getElementById('addStart').value,
+      end:document.getElementById('addEnd').value
+    },shifts);
+    if(!result.ok){
+      formMsg('addMsg',result.error,false);
+      setStatus(result.error);showToast(result.error);
+      var field=document.getElementById(result.field);
+      field.classList.add('invalid');field.focus();
+      return;
+    }
+    var shift=result.shift;
+    shifts.push(shift);shifts=sortShifts(shifts);
+    renderBoard(shift);
+    ['addName','addDate','addStart','addEnd'].forEach(function(id){
+      document.getElementById(id).value='';
+    });
+    var okText='➕ Added: '+shift.name+' — '+fmtDate(parseISODate(shift.date))+', '+
+      shiftLabel(shift)+'. ManBot will remind them before the shift.';
+    formMsg('addMsg',okText,true);
+    setStatus(okText);
+    showToast('🗓️ '+shift.name+' added to the board.');
+    bubble(shift.name+' added to the board — '+fmtDate(parseISODate(shift.date))+', '+
+      shiftLabel(shift)+'.','sys');
+  });
+
+  document.getElementById('bizName').addEventListener('input',function(){
+    bizDisplay.textContent=bizName();
+    if(this.value.trim()){
+      this.classList.remove('invalid');clearFormMsg('settingsMsg');
+    }
+  });
+  ['tpl-reminder','tpl-swap'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',function(){
+      if(this.value.trim()){
+        this.classList.remove('invalid');clearFormMsg('settingsMsg');
+      }
+    });
+  });
+  document.getElementById('timingSel').addEventListener('change',function(){
+    var text=this.value==='morning'?'Reminder timing set: morning of each shift.':
+      this.value==='both'?'Reminder timing set: evening before and morning of each shift.':
+      'Reminder timing set: evening before each shift.';
+    formMsg('settingsMsg','⏰ '+text,true);
+    setStatus(text);
+  });
+  document.getElementById('remindersToggle').addEventListener('change',function(){
+    var text=this.checked?'Reminders ON — crew get a heads-up and confirm before every shift.':
+      'Reminders OFF — run the week and watch a forgotten shift become a no-show.';
+    formMsg('settingsMsg',(this.checked?'⏰ ':'⚠ ')+text,this.checked);
+    setStatus(text);
+  });
+
+  // Week board file the business saves and loads back (CSV). Feedback sits
+  // right beside the save/load buttons, never only in the status line.
+  function saveBoardFile(){
+    if(!validateSettings(true)){
+      formMsg('fileMsg','⚠ Fix the highlighted setting above first — then save the board.',false);
+      return;
+    }
+    var csv=buildBoardCSV(shifts,bizName());
+    var fname='manbot-week-board-'+isoDate(new Date())+'.csv';
+    var blob=new Blob([csv],{type:'text/csv'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=fname;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    var okText='💾 Week board saved: '+fname+' — all '+shifts.length+' shifts, ready to load back any time.';
+    formMsg('fileMsg',okText,true);
+    setStatus(okText);showToast(okText);
+    bubble('Week board saved ('+fname+') — your crew, your hours, your file.','sys');
+  }
+  document.getElementById('saveBtn').addEventListener('click',saveBoardFile);
+
+  loadBtn.addEventListener('click',function(){
+    if(running){
+      var runningError='⚠ The week is running — let it finish before loading a different board.';
+      formMsg('fileMsg',runningError,false);setStatus(runningError);showToast(runningError);
+      return;
+    }
+    fileInput.click();
+  });
+  fileInput.addEventListener('change',function(){
+    var file=fileInput.files&&fileInput.files[0];
+    fileInput.value='';
+    if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      var result;
+      try{
+        result=shiftsFromRows(parseCSV(String(reader.result||'')));
+      }catch(err){
+        var error='⚠ Couldn’t load '+file.name+': '+err.message+'. Your current week board is untouched.';
+        formMsg('fileMsg',error,false);setStatus(error);showToast(error);
+        return;
+      }
+      shifts=result.list;
+      weekStart=parseISODate(shifts[0].date);
+      counts={reminders:0,confirmed:0,swaps:0};refreshCounters();
+      renderBoard();
+      var okText='📂 Loaded '+shifts.length+' shifts from '+file.name+' — board updated in date order.';
+      formMsg('fileMsg',okText,true);setStatus(okText);showToast(okText);
+      bubble('Week board loaded from '+file.name+' — '+shifts.length+' shifts posted in date order.','sys');
+    };
+    reader.onerror=function(){
+      var error='⚠ Couldn’t read '+file.name+' — your current week board is untouched.';
+      formMsg('fileMsg',error,false);setStatus(error);showToast(error);
+    };
+    reader.readAsText(file);
+  });
+
+  resetBtn.addEventListener('click',function(){
+    clearTimers();running=false;optedOut=false;
+    counts={reminders:0,confirmed:0,swaps:0};flagCount=0;
+    refreshCounters();
+    ownerBox.innerHTML='<div class="empty">Nothing flagged yet — anything ManBot can’t answer will land here.</div>';
+    weekStart=nextMonday();
+    shifts=defaultShifts();
+    renderBoard();
+    msgs.innerHTML='<div class="bubble sys">Five crew members, twelve shifts, one family thing that needs a swap, and one confirmation that comes in late. Run the week and watch ManBot keep every shift covered.</div>';
+    setState('The week is posted — hit “Run the week”','');
+    setStatus('Demo reset — board back to five crew and twelve shifts.');
+    sendBtn.disabled=false;replyInput.value='';
+    document.getElementById('replyMsg').className='replymsg';
+    ['addMsg','fileMsg','runMsg','settingsMsg'].forEach(clearFormMsg);
+    bizDisplay.textContent=bizName();
+  });
+
+  // Courtesy response queue: common polite phrases always get a warm answer,
+  // so a conversation never ends in silence.
+  var courtesy=[
+    {re:/\b(thank|thanks|thx|appreciate|grateful)\b/i,
+     msg:function(){return 'You\'re welcome! Happy to help — that\'s what '+bizName()+' is here for. 🇺🇸';}},
+    {re:/\b(you\'re welcome|youre welcome|no problem|anytime|my pleasure)\b/i,
+     msg:function(){return 'Anytime! We appreciate you choosing '+bizName()+'.';}},
+    {re:/\b(sorry|apolog)/i,
+     msg:function(){return 'No worries at all — no apology needed. We\'ve got you covered.';}},
+    {re:/\b(good morning)\b/i,
+     msg:function(){return 'Good morning! Thanks for reaching out to '+bizName()+' — how can we help today?';}},
+    {re:/\b(good afternoon)\b/i,
+     msg:function(){return 'Good afternoon! Thanks for reaching out to '+bizName()+' — how can we help today?';}},
+    {re:/\b(good evening)\b/i,
+     msg:function(){return 'Good evening! Thanks for reaching out to '+bizName()+' — how can we help tonight?';}},
+    {re:/^(hi|hello|hey|howdy)\b/i,
+     msg:function(){return 'Hello! Great to hear from you — '+bizName()+' here. What can we do for you?';}},
+    {re:/\b(bye|goodbye|see you|talk soon|have a good|have a great)\b/i,
+     msg:function(){return 'Take care, and thanks again for choosing '+bizName()+'! We\'re here whenever you need us. 🇺🇸';}},
+    {re:/\b(great|awesome|perfect|excellent|wonderful|fantastic|amazing|love it)\b/i,
+     msg:function(){return 'Glad to hear it! We aim to please at '+bizName()+'.';}},
+    {re:/\b(please)\b/i,
+     msg:function(){return 'Of course! Consider it done — we\'ll take care of it right away.';}},
+    {re:/^(ok|okay|sounds good|got it|will do|roger)\b/i,
+     msg:function(){return 'Perfect — we\'ll take it from here and confirm shortly. Thanks for choosing '+bizName()+'!';}},
+    {re:/^(yes|yeah|yep|sure|absolutely|definitely)\b/i,
+     msg:function(){return 'Great — consider it locked in. We\'ll confirm the details shortly!';}},
+    {re:/^(no|nope|not now|maybe later)\b/i,
+     msg:function(){return 'No problem at all — the door\'s always open at '+bizName()+' whenever you\'re ready.';}}
+  ];
+  function courtesyReply(text){
+    for(var i=0;i<courtesy.length;i++){
+      if(courtesy[i].re.test(text))return courtesy[i].msg();
+    }
+    return null;
+  }
+
+  function nextOpenShift(){
+    return sortShifts(shifts).filter(function(sh){
+      return sh.status==='scheduled'||sh.status==='reminded'||sh.status==='swap';
+    })[0]||null;
+  }
+  function sendReply(){
+    var text=replyInput.value.trim();
+    var replyMsg=document.getElementById('replyMsg');
+    if(!text){
+      replyMsg.textContent='⚠ Type a reply first — try “I need to swap my shift” or “Confirmed”.';
+      replyMsg.className='replymsg show';
+      replyInput.classList.add('invalid');replyInput.focus();
+      return;
+    }
+    replyMsg.className='replymsg';
+    replyInput.classList.remove('invalid');
+    replyInput.value='';
+    bubble('You: '+text,'cust');
+    if(!validateSettings(true)){
+      replyMsg.textContent='⚠ Fix the highlighted setting below first — then send that reply again.';
+      replyMsg.className='replymsg show';
+      return;
+    }
+    if(/^\s*stop\b/i.test(text)){
+      optedOut=true;
+      setStatus('Reminders paused by reply — ManBot stops shift reminders until START.');
+      later(function(){sendBiz('Reminders paused — no more shift messages from '+bizName()+' until you reply START. The board still has your shifts posted.');},900);
+      return;
+    }
+    if(/^\s*start\b/i.test(text)&&optedOut){
+      optedOut=false;
+      setStatus('Reminders resumed — ManBot will remind crew before every shift again.');
+      later(function(){sendBiz('Reminders back on — ManBot will give you a heads-up before every shift at '+bizName()+'. 🗓️');},900);
+      return;
+    }
+    if(optedOut){
+      later(function(){sendBiz('Reminders are currently paused — reply START and ManBot will remind you before your shifts again.');},900);
+      return;
+    }
+    if(/\b(swap|cover|call out|called out|can'?t make|cannot make|family thing|trade shifts?|switch shifts?)\b/i.test(text)){
+      var shift=sortShifts(shifts).filter(function(sh){
+        return String(sh.name).toLowerCase()==='sarah'&&sh.status!=='covered'&&sh.status!=='noshow';
+      })[0]||nextOpenShift();
+      if(!shift){
+        setStatus('Swap request acknowledged — every posted shift is already confirmed or covered, so ManBot flagged it for the owner.');
+        flagForOwner('Crew swap request',text,fmtDate(new Date()));
+        later(function(){sendBiz('Thanks for telling us early — every posted shift is already covered, so I’ve flagged this for the owner at '+bizName()+' to sort out with you directly.');},900);
+        return;
+      }
+      if(shift.status==='covered'){
+        setStatus('That shift is already covered — ManBot confirmed it so nobody double-books.');
+        later(function(){sendBiz('Good news — that shift is already covered by '+(shift.assignedTo||shift.name)+'. You’re all set.');},900);
+        return;
+      }
+      var qualified=qualifiedCrew(shifts,shift);
+      if(!qualified.length){
+        shift.status='swap';renderBoard(shift);
+        setStatus('🔁 Swap requested, but no qualified crew member is free — flagged for the owner, never left silent.');
+        flagForOwner('Swap needs owner help',text,fmtDate(parseISODate(shift.date)));
+        later(function(){sendBiz('Thanks for telling us early. I’ve put the shift on the swap board and flagged it for the owner at '+bizName()+' — we’ll confirm cover as soon as somebody claims it.');},900);
+        return;
+      }
+      var claimant=qualified.indexOf('Emily')>-1?'Emily':qualified[0];
+      var from=shift.assignedTo||shift.name;
+      shift.status='swap';renderBoard(shift);
+      bubble('🔁 Swap board: open shift offered to '+qualified.join(', ')+' — first claim wins.','sys');
+      sendBiz(swapMessage(claimant,shift));
+      later(function(){
+        bubble(claimant+': I’ll take it — claim!','cust');
+        shift.status='covered';shift.assignedTo=claimant;renderBoard(shift);
+        counts.swaps++;refreshCounters();
+        later(function(){
+          sendBiz('You’re a lifesaver, '+claimant+' — the '+fmtDate(parseISODate(shift.date))+' '+
+            shiftLabel(shift)+' shift is yours. '+from+', you’re covered. Board updated. — '+bizName());
+        },900);
+      },1400);
+      setStatus('🔁 Swap requested — open shift offered to '+qualified.join(', ')+'.');
+      return;
+    }
+    if(/\b(confirm|confirmed|i'?ll be there|see you then|got it|claim)\b/i.test(text)){
+      var open=nextOpenShift();
+      if(!open){
+        setStatus('Confirmation acknowledged — every posted shift is already confirmed or covered.');
+        later(function(){sendBiz('Perfect — every posted shift at '+bizName()+' is already confirmed or covered. See you on the board!');},900);
+        return;
+      }
+      var wasCovered=open.status==='covered';
+      open.status=wasCovered?'covered':'confirmed';
+      renderBoard(open);
+      counts.confirmed++;refreshCounters();
+      setStatus('✅ Shift confirmed: '+(open.assignedTo||open.name)+' — '+
+        fmtDate(parseISODate(open.date))+', '+shiftLabel(open)+'.');
+      later(function(){
+        sendBiz('Locked in — '+(open.assignedTo||open.name)+', you’re confirmed for '+
+          fmtDate(parseISODate(open.date))+', '+shiftLabel(open)+' at '+bizName()+'. See you then!');
+      },900);
+      return;
+    }
+    var polite=courtesyReply(text);
+    if(polite){
+      setStatus('ManBot answered with a courtesy reply — no one left hanging.');
+      later(function(){sendBiz(polite);},1100);
+    }else{
+      bubble('🔔 ManBot doesn’t have an answer for that — polite holding reply sent, flagged to you:','sys');
+      flagForOwner('Crew reply',text,fmtDate(new Date()));
+      setStatus('Unknown reply flagged to your inbox above — acknowledged politely, never guessed at.');
+      later(function(){
+        sendBiz('Great question — let me check with the owner at '+bizName()+' and get you a straight answer. We’ll reply right here shortly.');
+      },900);
+    }
+  }
+  replyBtn.addEventListener('click',sendReply);
+  replyInput.addEventListener('keydown',function(e){if(e.key==='Enter')sendReply();});
+  replyInput.addEventListener('input',function(){
+    if(this.value.trim()){
+      this.classList.remove('invalid');
+      document.getElementById('replyMsg').className='replymsg';
+    }
+  });
+
+  renderBoard();
+  refreshCounters();
+})();
+
+</script>
+</body>
+</html>
