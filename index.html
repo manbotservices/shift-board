@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shift Reminder &amp; Swap Board — Live Demo | ManBot</title>
-<meta name="description" content="ManBot Shift Reminder and Swap Board reminds crew before every shift and handles swaps without the group-text chaos.">
+<title>Weekly Schedule — Live Demo | ManBot</title>
+<meta name="description" content="ManBot Weekly Schedule lets the boss load and send the full weekly schedule, then reminds crew daily and handles swaps without the group-text chaos.">
 <style>
 
 
@@ -257,8 +257,8 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
 <div class="hero">
   <div class="wrap">
     <img class="hero-avatar" src="manbot-avatar.webp" alt="ManBot avatar" style="width:130px;height:150px;object-fit:cover;object-position:50% 5%;border-radius:16px;margin-bottom:14px">
-    <h1>Shift Reminder &amp; Swap Board</h1>
-    <p>Crew reminded before every shift, swaps handled without the group-text chaos — nobody no-shows because they forgot, and nobody scrambles because someone called out.</p>
+    <h1>Weekly Schedule</h1>
+    <p>The boss loads the full week once and sends it to the whole crew. Then ManBot reminds everybody daily, collects confirmations, and handles swaps without the group-text chaos — nobody no-shows because they forgot.</p>
     <span class="price-tag">$15/mo · BOGO mix-and-match · in All Access $149/mo</span>
   </div>
 </div>
@@ -270,7 +270,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
         <div class="notch"></div>
         <div class="callbar">
           <div class="who" id="bizDisplay">Sunset Diner</div>
-          <div class="num">Crew board · reminders &amp; swaps</div>
+          <div class="num">Weekly Schedule · daily reminders &amp; swaps</div>
           <div class="state" id="state">The week is posted — hit “Run the week”</div>
         </div>
         <div class="msgs" id="msgs">
@@ -287,16 +287,37 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
 
   <div>
     <div class="panel">
-      <h2>Try it</h2>
-      <p class="hint">Post the week once. ManBot reminds each crew member, collects confirmations, and when life happens, offers the open shift to qualified crew until somebody claims it.</p>
-      <p class="hint" id="boardLine" style="font-weight:800;color:var(--navy)"></p>
-      <button class="bigbtn" id="sendBtn" type="button">🗓️ Run the week</button>
-      <button class="ghostbtn" id="saveBtn" type="button">💾 Save week board</button>
-      <button class="ghostbtn" id="loadBtn" type="button">📂 Load week board</button>
+      <h2>👔 For the boss — load &amp; send the week</h2>
+      <p class="hint">Employer or admin: load the full weekly schedule, send it to the whole crew in one tap, and ManBot handles the daily reminders from there.</p>
+      <label for="pasteSchedule">Paste the weekly schedule</label>
+      <textarea id="pasteSchedule" rows="5" placeholder="One shift per line, like:&#10;Maria, Mon 8am-4pm&#10;James, Tue 3pm-11pm&#10;Sarah, Wed 8:00 AM - 4:00 PM"></textarea>
+      <button class="ghostbtn" id="pasteLoadBtn" type="button">📋 Load pasted schedule (replace board)</button>
+      <button class="ghostbtn" id="pasteMergeBtn" type="button">➕ Add pasted shifts to board</button>
+      <p class="formmsg" id="pasteMsg" role="alert"></p>
+      <p class="hint" style="margin-top:12px">Or bring a file — a saved Weekly Schedule, or a simple spreadsheet with name, date, start, end columns:</p>
+      <button class="ghostbtn" id="saveBtn" type="button">💾 Save weekly schedule</button>
+      <button class="ghostbtn" id="loadBtn" type="button">📂 Load weekly schedule</button>
       <input type="file" id="fileInput" accept=".csv,text/csv" style="display:none">
       <p class="formmsg" id="fileMsg" role="alert"></p>
+      <button class="bigbtn" id="sendSchedBtn" type="button" style="margin-top:14px">📤 Send schedule to crew</button>
+      <p class="formmsg" id="sendMsg" role="alert"></p>
+      <div class="counters">
+        <div class="counter"><div class="n" id="admCrew">0</div><div class="l">Crew</div></div>
+        <div class="counter"><div class="n" id="admShifts">0</div><div class="l">Shifts this week</div></div>
+        <div class="counter"><div class="n" id="admConfirmed">0</div><div class="l">Crew confirmed</div></div>
+        <div class="counter"><div class="n" id="admPending">0</div><div class="l">Crew pending</div></div>
+        <div class="counter"><div class="n" id="admSwaps">0</div><div class="l">Open swaps</div></div>
+        <div class="counter"><div class="n" id="admWeek" style="font-size:1rem;padding-top:8px">—</div><div class="l">Week of</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Try it — run the week</h2>
+      <p class="hint">Boss loads the week and sends it out above — then run the week here: daily reminders go out each morning, confirmations come in, and when life happens, the open shift is offered to qualified crew until somebody claims it.</p>
+      <p class="hint" id="boardLine" style="font-weight:800;color:var(--navy)"></p>
+      <button class="bigbtn" id="sendBtn" type="button">🗓️ Run the week</button>
       <button class="ghostbtn" id="resetBtn" type="button">Reset demo</button>
-      <p class="hint">Your week board is yours — save it as a file, load it back any time, or load a simple spreadsheet with name, date, start, end, status columns. Opens in Excel or Sheets.</p>
+      <p class="hint">Your schedule is yours — save it as a file above, load it back any time. Opens in Excel or Sheets.</p>
       <p class="formmsg" id="runMsg" role="alert"></p>
       <p class="hint" id="status" style="margin:14px 0 0" role="status">Ready.</p>
       <div class="counters">
@@ -337,16 +358,18 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
       <input type="text" id="bizName" value="Sunset Diner">
       <label for="timingSel">Remind crew…</label>
       <select id="timingSel">
-        <option value="evening" selected>The evening before</option>
-        <option value="morning">The morning of</option>
-        <option value="both">Both evening before and morning of</option>
+        <option value="both" selected>Daily morning reminders + evening before</option>
+        <option value="morning">Daily morning reminders only</option>
+        <option value="evening">The evening before only</option>
       </select>
-      <label for="tpl-reminder">⏰ Shift reminder <span style="color:var(--muted);font-weight:600">({business}, {name}, {date} and {shift} fill in automatically)</span></label>
+      <label for="tpl-reminder">⏰ Evening-before reminder <span style="color:var(--muted);font-weight:600">({business}, {name}, {date} and {shift} fill in automatically)</span></label>
       <textarea id="tpl-reminder" rows="3">Hi {name} — friendly reminder from {business}: you’re on {date}, {shift}. Reply CONFIRM so we know you’ve got it. Thanks!</textarea>
+      <label for="tpl-daily">🌅 Daily morning reminder <span style="color:var(--muted);font-weight:600">({business}, {name} and {shift} fill in automatically)</span></label>
+      <textarea id="tpl-daily" rows="2">Morning {name} — you’re on today {shift} at {business}. See you soon!</textarea>
       <label for="tpl-swap">🔁 Swap offer <span style="color:var(--muted);font-weight:600">({business}, {name}, {date} and {shift} fill in automatically)</span></label>
       <textarea id="tpl-swap" rows="3">Hi {name} — {business} has an open shift {date}, {shift}, and you’re qualified to cover it. Want it? Reply CLAIM and it’s yours.</textarea>
-      <label class="check"><input type="checkbox" id="remindersToggle" checked> Shift reminders &amp; confirmation nudges</label>
-      <p class="hint" style="margin-top:8px">With reminders on, nobody has to remember the board from memory. Switch them off, run the week again, and watch a forgotten shift turn into a no-show.</p>
+      <label class="check"><input type="checkbox" id="remindersToggle" checked> Daily reminders &amp; confirmation nudges</label>
+      <p class="hint" style="margin-top:8px">With daily reminders on, nobody has to remember the schedule from memory. Switch them off, run the week again, and watch a forgotten shift turn into a no-show.</p>
       <p class="formmsg" id="settingsMsg" role="alert"></p>
       <p class="hint" style="margin-top:14px">Runs locally on your device — no AI hype. You stay in control of the board.</p>
     </div>
@@ -354,16 +377,16 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     <div class="panel" style="text-align:center">
       <h2>Every shift covered, every week?</h2>
       <p class="hint">$15/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $149/mo. Pair it with the $99 Top Tier Bundle — first 100 customers lock that bundle at $79/mo for life.</p>
-      <a class="bigbtn" href="mailto:aaron@manbotservices.com?subject=Shift%20Board%20for%20my%20business">Get Shift Board</a>
+      <a class="bigbtn" href="mailto:aaron@manbotservices.com?subject=Weekly%20Schedule%20for%20my%20business">Get Weekly Schedule</a>
     </div>
   </div>
 </div>
 
 <div class="wrap pitch">
-  <div class="panel"><h2>⏰ Nobody forgets</h2><p class="hint">Every crew member gets a friendly heads-up in your words, then confirms with one reply — so you know the shift is covered before the day starts.</p></div>
+  <div class="panel"><h2>📤 Boss sends the week once</h2><p class="hint">Load the full weekly schedule — paste it, load a file, or add shifts one by one — and send it to the whole crew in one tap. Each person gets their week at a glance and confirms with one reply.</p></div>
   <div class="panel"><h2>🔁 Swaps without chaos</h2><p class="hint">A call-out becomes an offer to qualified crew, not twenty group texts. First claim wins, both people get notified, and the board updates itself.</p></div>
-  <div class="panel"><h2>🙋 Late confirmations chased kindly</h2><p class="hint">No reply yet? ManBot sends one gentle nudge while there is still time to fix it — not after the shift was supposed to start.</p></div>
-  <div class="panel"><h2>🗓️ The board stays yours</h2><p class="hint">Save the week as a file, load it back, or bring a simple spreadsheet. Your crew list and your hours stay on your device.</p></div>
+  <div class="panel"><h2>🌅 Daily reminders, kindly</h2><p class="hint">Every morning, everyone working that day gets a friendly heads-up in your words. No confirmation yet? One gentle nudge while there is still time to fix it — not after the shift was supposed to start.</p></div>
+  <div class="panel"><h2>🗓️ The schedule stays yours</h2><p class="hint">Save the week as a file, load it back, paste it in, or bring a simple spreadsheet. Your crew list and your hours stay on your device.</p></div>
 </div>
 
 <section class="trustbar" aria-label="ManBot values">
@@ -398,6 +421,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
       toast=document.getElementById('toast'),
       bizDisplay=document.getElementById('bizDisplay');
   var timers=[], running=false, flagCount=0, optedOut=false;
+  var scheduleSent=false, pendingCrew=null;
   var counts={reminders:0,confirmed:0,swaps:0};
 
   // Real calendar dates, always chronological top-to-bottom.
@@ -427,7 +451,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
       .replace(/\{shift\}/g,vals.shift||'');
   }
   var STATUS_LABELS={
-    scheduled:'SCHEDULED',reminded:'REMINDED',confirmed:'CONFIRMED ✓',
+    scheduled:'SCHEDULED',sent:'SENT ✓',reminded:'REMINDED',confirmed:'CONFIRMED ✓',
     swap:'SWAP REQUESTED',covered:'COVERED ✓',noshow:'NO-SHOW ✖'
   };
   function timeToMinutes(s){
@@ -651,7 +675,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
         esc(STATUS_LABELS[sh.status]||sh.status),esc(sh.assignedTo||sh.name)].join(','));
     });
     lines.push('');
-    lines.push(esc('Generated locally by ManBot Shift Board — your crew board stays yours. No data harvesting, ever.'));
+    lines.push(esc('Generated locally by ManBot Weekly Schedule — your crew board stays yours. No data harvesting, ever.'));
     return lines.join('\r\n');
   }
   function parseBoardDate(s){
@@ -665,6 +689,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
   function normalizeStatus(s){
     var v=String(s||'').trim().toLowerCase().replace(/[✓✖]/g,'').trim();
     if(!v||v==='scheduled')return 'scheduled';
+    if(v==='sent')return 'sent';
     if(v==='reminded')return 'reminded';
     if(v==='confirmed')return 'confirmed';
     if(v==='swap requested'||v==='swap')return 'swap';
@@ -724,6 +749,104 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     if(!list.length)throw new Error('no shifts found in that file');
     return {list:sortShifts(list)};
   }
+
+  // Paste-a-schedule parsing: tolerant lines like "Maria, Mon 8am-4pm".
+  // Every bad line is reported by number — nothing is silently dropped.
+  var DAY_ALIASES={sun:6,sunday:6,mon:0,monday:0,tue:1,tues:1,tuesday:1,
+    wed:2,wednesday:2,thu:3,thur:3,thurs:3,thursday:3,fri:4,friday:4,sat:5,saturday:5};
+  function parseLooseTime(s){
+    s=String(s||'').trim().toLowerCase().replace(/\./g,'');
+    var m=/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/.exec(s);
+    if(!m)return null;
+    var h=+m[1],min=m[2]?+m[2]:0,ap=m[3]||null;
+    if(min>59)return null;
+    if(ap){
+      if(h<1||h>12)return null;
+      if(ap==='pm'&&h!==12)h+=12;
+      if(ap==='am'&&h===12)h=0;
+      return {minutes:h*60+min,explicit:true};
+    }
+    if(h>23)return null;
+    return {minutes:h*60+min,explicit:false};
+  }
+  function parsePastedSchedule(text,weekStartISO){
+    var monday=parseISODate(weekStartISO);
+    var list=[],errors=[];
+    String(text||'').split(/\r?\n/).forEach(function(raw,idx){
+      var line=raw.trim(),lineNo=idx+1;
+      if(!line)return;
+      if(/^(name|crew|employee)\b/i.test(line)&&/\b(day|date|shift)\b/i.test(line)&&!/\d/.test(line))return; // header row
+      var m=/^(.+?)[,\t; ]+\s*(mon|monday|tue|tues|tuesday|wed|wednesday|thu|thur|thurs|thursday|fri|friday|sat|saturday|sun|sunday|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\b[,\t; ]*\s*(.+)$/i.exec(line);
+      if(!m){
+        errors.push({line:lineNo,text:line,error:'couldn’t read it — use the form “Maria, Mon 8am-4pm”'});
+        return;
+      }
+      var name=m[1].replace(/[,;\t]+$/,'').trim();
+      var dayToken=m[2].toLowerCase(),range=m[3].trim();
+      if(!name){errors.push({line:lineNo,text:line,error:'no crew name'});return;}
+      var dateISO;
+      if(dayToken in DAY_ALIASES){
+        if(!monday){errors.push({line:lineNo,text:line,error:'no week to place “'+m[2]+'” in'});return;}
+        dateISO=isoDate(addDays(monday,DAY_ALIASES[dayToken]));
+      }else{
+        dateISO=parseBoardDate(m[2]);
+        if(!dateISO){errors.push({line:lineNo,text:line,error:'unreadable date “'+m[2]+'”'});return;}
+      }
+      var parts=range.split(/\s*(?:-|–|—|to)\s*/i).filter(function(x){return x.trim()!=='';});
+      if(parts.length!==2){
+        errors.push({line:lineNo,text:line,error:'couldn’t read the times “'+range+'” — use “8am-4pm”'});
+        return;
+      }
+      var st=parseLooseTime(parts[0]),en=parseLooseTime(parts[1]);
+      if(!st){errors.push({line:lineNo,text:line,error:'unreadable start time “'+parts[0].trim()+'”'});return;}
+      if(!en){errors.push({line:lineNo,text:line,error:'unreadable end time “'+parts[1].trim()+'”'});return;}
+      var startMin=st.minutes,endMin=en.minutes;
+      if(!en.explicit&&endMin<=startMin)endMin+=12*60; // "8-4" means 8 AM–4 PM
+      if(endMin<=startMin||endMin>24*60){
+        errors.push({line:lineNo,text:line,error:'ends before it starts ('+range+')'});
+        return;
+      }
+      var shift={name:name,date:dateISO,start:minutesToTime(startMin),
+        end:minutesToTime(endMin),status:'scheduled',assignedTo:name};
+      var clash=list.some(function(sh){
+        return sh.assignedTo.toLowerCase()===name.toLowerCase()&&overlaps(shift,sh);
+      });
+      if(clash){
+        errors.push({line:lineNo,text:line,error:name+' already has a shift overlapping that time'});
+        return;
+      }
+      list.push(shift);
+    });
+    return {list:sortShifts(list),errors:errors};
+  }
+  function mondayOfISO(iso){
+    var d=parseISODate(iso);if(!d)return iso;
+    var back=(d.getDay()+6)%7;
+    return isoDate(addDays(d,-back));
+  }
+  // One week-at-a-glance message per crew member, in board order.
+  function buildScheduleMessages(list,biz){
+    var order=[],byName={};
+    sortShifts(list).forEach(function(sh){
+      var n=sh.assignedTo||sh.name;
+      if(!byName[n]){byName[n]=[];order.push(n);}
+      byName[n].push(sh);
+    });
+    return order.map(function(name){
+      var mine=byName[name];
+      var lines=mine.map(function(sh){
+        return '• '+fmtDate(parseISODate(sh.date))+': '+shiftLabel(sh);
+      });
+      return {name:name,shifts:mine,
+        message:'Hi '+name+' — here’s your week at '+biz+':\n'+lines.join('\n')+
+          '\nReply CONFIRM so we know you’ve got it. Thanks!'};
+    });
+  }
+  function choosePendingCrew(messages){
+    var james=messages.filter(function(m){return m.name.toLowerCase()==='james';})[0];
+    if(james)return james.name;
+    return messages.length?messages[messages.length-1].name:null;
+  }
   // === PURE HELPERS END ===
 
   var weekStart=nextMonday();
@@ -770,7 +893,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
   }
   function tagClass(s){
     return s==='confirmed'||s==='covered'?'tag green':
-           s==='reminded'?'tag blue':
+           s==='reminded'||s==='sent'?'tag blue':
            s==='swap'?'tag amber':
            s==='noshow'?'tag red':'tag grey';
   }
@@ -818,6 +941,24 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     document.getElementById('boardLine').textContent=
       '🗓️ '+crewNames().length+' crew · '+shifts.length+' shifts · week of '+fmtDate(weekStart)+
       (attention?' · ⚠️ '+attention+' needing attention':' · every shift on the board');
+    updateAdmin();
+  }
+  function updateAdmin(){
+    var names=crewNames();
+    var confirmedCrew=names.filter(function(n){
+      var mine=shifts.filter(function(sh){return (sh.assignedTo||sh.name)===n;});
+      return mine.length&&mine.every(function(sh){
+        return sh.status==='confirmed'||sh.status==='covered';
+      });
+    }).length;
+    document.getElementById('admCrew').textContent=names.length;
+    document.getElementById('admShifts').textContent=shifts.length;
+    document.getElementById('admConfirmed').textContent=confirmedCrew;
+    document.getElementById('admPending').textContent=names.length-confirmedCrew;
+    document.getElementById('admSwaps').textContent=
+      shifts.filter(function(sh){return sh.status==='swap';}).length;
+    document.getElementById('admWeek').textContent=
+      MONTHS[weekStart.getMonth()]+' '+weekStart.getDate();
   }
   function sendBiz(text){
     var t=document.createElement('div');t.className='typing';t.textContent='•••';
@@ -832,6 +973,10 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     return fillTemplate(document.getElementById('tpl-reminder').value.trim(),
       templateValues(name,sh));
   }
+  function dailyMessage(name,sh){
+    return fillTemplate(document.getElementById('tpl-daily').value.trim(),
+      templateValues(name,sh));
+  }
   function swapMessage(name,sh){
     return fillTemplate(document.getElementById('tpl-swap').value.trim(),
       templateValues(name,sh));
@@ -841,7 +986,9 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
       {id:'bizName',ok:!!document.getElementById('bizName').value.trim(),
        error:'⚠ Add your business name in Settings first.'},
       {id:'tpl-reminder',ok:!!document.getElementById('tpl-reminder').value.trim(),
-       error:'⚠ Your shift reminder message is empty — write it in Settings first.'},
+       error:'⚠ Your daily reminder message is empty — write it in Settings first.'},
+      {id:'tpl-daily',ok:!!document.getElementById('tpl-daily').value.trim(),
+       error:'⚠ Your daily morning reminder is empty — write it in Settings first.'},
       {id:'tpl-swap',ok:!!document.getElementById('tpl-swap').value.trim(),
        error:'⚠ Your swap offer message is empty — write it in Settings first.'}
     ];
@@ -891,10 +1038,18 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     if(!validateSettings(true))return;
     clearTimers();running=true;
     sendBtn.disabled=true;
+    document.getElementById('sendSchedBtn').disabled=true;
     bizDisplay.textContent=bizName();
     msgs.innerHTML='';
-    counts={reminders:0,confirmed:0,swaps:0};refreshCounters();
-    shifts.forEach(function(sh){sh.status='scheduled';sh.assignedTo=sh.name;});
+    counts={reminders:0,swaps:0,
+      confirmed:scheduleSent?shifts.filter(function(sh){
+        return sh.status==='confirmed'||sh.status==='covered';}).length:0};
+    refreshCounters();
+    shifts.forEach(function(sh){
+      sh.assignedTo=sh.name;
+      if(!scheduleSent)sh.status='scheduled';
+      else if(sh.status==='covered')sh.status='confirmed';
+    });
     renderBoard();
     var remindersOn=document.getElementById('remindersToggle').checked;
     var timing=document.getElementById('timingSel').value;
@@ -918,7 +1073,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     function playNext(){
       if(idx>=sim.events.length){
         later(function(){
-          running=false;sendBtn.disabled=false;
+          running=false;sendBtn.disabled=false;document.getElementById('sendSchedBtn').disabled=false;
           if(!remindersOn&&sim.lateShift){
             setState('✖ Week done: '+sim.lateShift.name+' no-showed — owner scrambling','');
             setStatus('Week done with reminders off: '+counts.reminders+' reminders, '+
@@ -947,14 +1102,17 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
         counts.reminders+=ev.count;refreshCounters();
         ev.items.forEach(function(item){
           var sh=visible(item.shift);
-          if(sh.status==='scheduled')sh.status='reminded';
+          if(sh.status==='scheduled'||sh.status==='sent')sh.status='reminded';
         });
         renderBoard();
-        var when=ev.timing==='morning'?'Morning-of reminder':'Evening-before reminder';
-        if(ev.timing==='replacement')when='Reminder to the covering crew member';
-        bubble('⏰ '+when+' sent to '+namesAndShifts(ev.items)+' for '+
-          fmtDate(parseISODate(ev.shiftDate))+'.','sys');
-        sendBiz(reminderMessage(ev.items[0].to,ev.items[0].shift));
+        var when=ev.timing==='morning'?'🌅 Daily morning reminder':'⏰ Evening-before reminder';
+        if(ev.timing==='replacement')when='⏰ Reminder to the covering crew member';
+        bubble(when+' sent to '+namesAndShifts(ev.items)+
+          (ev.timing==='morning'?' — working today, '+fmtDate(parseISODate(ev.shiftDate))+'.':
+           ' for '+fmtDate(parseISODate(ev.shiftDate))+'.'),'sys');
+        sendBiz(ev.timing==='morning'?
+          dailyMessage(ev.items[0].to,ev.items[0].shift):
+          reminderMessage(ev.items[0].to,ev.items[0].shift));
         setStatus('⏰ '+ev.count+(ev.count===1?' reminder':' reminders')+' sent for '+
           fmtDate(parseISODate(ev.shiftDate))+'.');
       }else if(ev.kind==='swap-request'){
@@ -979,12 +1137,13 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
         setStatus('✅ COVERED ✓ — '+ev.to+' claimed '+ev.from+'’s shift. Both notified, board updated.');
         showToast('✅ Swap covered by '+ev.to+'.');
       }else if(ev.kind==='confirmations'){
-        counts.confirmed+=ev.count;refreshCounters();
         ev.shifts.forEach(function(item){
           var sh=visible(item.shift);
+          if(sh.status!=='confirmed'&&sh.status!=='covered')counts.confirmed++;
           sh.status=item.covered?'covered':'confirmed';
           sh.assignedTo=item.by;
         });
+        refreshCounters();
         renderBoard();
         bubble('✅ Confirmed for '+fmtDate(parseISODate(ev.date))+': '+
           ev.shifts.map(function(item){
@@ -994,15 +1153,17 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
           fmtDate(parseISODate(ev.date))+'.');
       }else if(ev.kind==='nudge'){
         counts.reminders++;refreshCounters();
-        var nudgeVisible=visible(ev.shift);nudgeVisible.status='reminded';renderBoard();
+        var nudgeVisible=visible(ev.shift);if(nudgeVisible.status!=='confirmed')nudgeVisible.status='reminded';renderBoard();
         bubble('⏰ No confirmation from '+ev.to+' yet for today '+shiftLabel(ev.shift)+
           ' — one gentle morning nudge sent.','sys');
         sendBiz('Morning, '+ev.to+' — just checking you’ve got today’s '+shiftLabel(ev.shift)+
           ' shift at '+bizName()+'. Reply CONFIRM and we’re all set.');
         setStatus('⏰ Gentle nudge sent to '+ev.to+' — still time to confirm or find cover.');
       }else if(ev.kind==='late-confirm'){
-        counts.confirmed++;refreshCounters();
-        var lateVisible=visible(ev.shift);lateVisible.status='confirmed';renderBoard();
+        var lateVisible=visible(ev.shift);
+        if(lateVisible.status!=='confirmed')counts.confirmed++;
+        refreshCounters();
+        lateVisible.status='confirmed';renderBoard();
         bubble(ev.by+': Confirmed — sorry, just saw it. On my way!','cust');
         setStatus('✅ '+ev.by+' confirmed after the nudge — shift saved, no scramble.');
         showToast('✅ '+ev.by+' confirmed — the nudge saved the shift.');
@@ -1050,12 +1211,13 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     }
     var shift=result.shift;
     shifts.push(shift);shifts=sortShifts(shifts);
+    if(scheduleSent){/* new shift shows SCHEDULED until the boss sends again */}
     renderBoard(shift);
     ['addName','addDate','addStart','addEnd'].forEach(function(id){
       document.getElementById(id).value='';
     });
     var okText='➕ Added: '+shift.name+' — '+fmtDate(parseISODate(shift.date))+', '+
-      shiftLabel(shift)+'. ManBot will remind them before the shift.';
+      shiftLabel(shift)+(scheduleSent?'. Hit “Send schedule to crew” so they get the update.':'. ManBot will remind them daily once the schedule is sent.');
     formMsg('addMsg',okText,true);
     setStatus(okText);
     showToast('🗓️ '+shift.name+' added to the board.');
@@ -1069,7 +1231,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
       this.classList.remove('invalid');clearFormMsg('settingsMsg');
     }
   });
-  ['tpl-reminder','tpl-swap'].forEach(function(id){
+  ['tpl-reminder','tpl-daily','tpl-swap'].forEach(function(id){
     document.getElementById(id).addEventListener('input',function(){
       if(this.value.trim()){
         this.classList.remove('invalid');clearFormMsg('settingsMsg');
@@ -1077,8 +1239,8 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     });
   });
   document.getElementById('timingSel').addEventListener('change',function(){
-    var text=this.value==='morning'?'Reminder timing set: morning of each shift.':
-      this.value==='both'?'Reminder timing set: evening before and morning of each shift.':
+    var text=this.value==='morning'?'Reminder timing set: daily morning reminders to everyone working that day.':
+      this.value==='both'?'Reminder timing set: daily morning reminders plus the evening before.':
       'Reminder timing set: evening before each shift.';
     formMsg('settingsMsg','⏰ '+text,true);
     setStatus(text);
@@ -1098,7 +1260,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
       return;
     }
     var csv=buildBoardCSV(shifts,bizName());
-    var fname='manbot-week-board-'+isoDate(new Date())+'.csv';
+    var fname='manbot-weekly-schedule-'+isoDate(new Date())+'.csv';
     var blob=new Blob([csv],{type:'text/csv'});
     var a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download=fname;
@@ -1134,10 +1296,11 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
         return;
       }
       shifts=result.list;
-      weekStart=parseISODate(shifts[0].date);
+      scheduleSent=false;pendingCrew=null;
+      weekStart=parseISODate(mondayOfISO(shifts[0].date));
       counts={reminders:0,confirmed:0,swaps:0};refreshCounters();
       renderBoard();
-      var okText='📂 Loaded '+shifts.length+' shifts from '+file.name+' — board updated in date order.';
+      var okText='📂 Loaded '+shifts.length+' shifts from '+file.name+' — board updated in date order. Hit “Send schedule to crew” when ready.';
       formMsg('fileMsg',okText,true);setStatus(okText);showToast(okText);
       bubble('Week board loaded from '+file.name+' — '+shifts.length+' shifts posted in date order.','sys');
     };
@@ -1149,7 +1312,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
   });
 
   resetBtn.addEventListener('click',function(){
-    clearTimers();running=false;optedOut=false;
+    clearTimers();running=false;optedOut=false;scheduleSent=false;pendingCrew=null;
     counts={reminders:0,confirmed:0,swaps:0};flagCount=0;
     refreshCounters();
     ownerBox.innerHTML='<div class="empty">Nothing flagged yet — anything ManBot can’t answer will land here.</div>';
@@ -1159,10 +1322,135 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     msgs.innerHTML='<div class="bubble sys">Five crew members, twelve shifts, one family thing that needs a swap, and one confirmation that comes in late. Run the week and watch ManBot keep every shift covered.</div>';
     setState('The week is posted — hit “Run the week”','');
     setStatus('Demo reset — board back to five crew and twelve shifts.');
-    sendBtn.disabled=false;replyInput.value='';
+    sendBtn.disabled=false;document.getElementById('sendSchedBtn').disabled=false;replyInput.value='';
+    document.getElementById('pasteSchedule').value='';
     document.getElementById('replyMsg').className='replymsg';
-    ['addMsg','fileMsg','runMsg','settingsMsg'].forEach(clearFormMsg);
+    ['addMsg','fileMsg','runMsg','settingsMsg','pasteMsg','sendMsg'].forEach(clearFormMsg);
     bizDisplay.textContent=bizName();
+  });
+
+
+  // ---- For the boss: paste-load + send the full week to crew ----
+  function pasteErrorsText(errors){
+    return errors.map(function(e){
+      return 'Line '+e.line+' (“'+e.text+'”): '+e.error+'.';
+    }).join(' ');
+  }
+  function loadPasted(merge){
+    var ta=document.getElementById('pasteSchedule');
+    ta.classList.remove('invalid');
+    if(running){
+      var runErr='⚠ The week is running — let it finish before loading a different schedule.';
+      formMsg('pasteMsg',runErr,false);setStatus(runErr);showToast(runErr);return;
+    }
+    if(!ta.value.trim()){
+      var emptyErr='⚠ Paste the weekly schedule first — one shift per line, like “Maria, Mon 8am-4pm”.';
+      formMsg('pasteMsg',emptyErr,false);setStatus(emptyErr);showToast(emptyErr);
+      ta.classList.add('invalid');ta.focus();return;
+    }
+    var result=parsePastedSchedule(ta.value,isoDate(weekStart));
+    var errors=result.errors.slice(),accepted=[];
+    result.list.forEach(function(sh){
+      if(merge&&shifts.some(function(ex){
+        return String(ex.assignedTo||ex.name).toLowerCase()===sh.name.toLowerCase()&&overlaps(sh,ex);
+      })){
+        errors.push({line:0,text:sh.name+', '+fmtDate(parseISODate(sh.date))+' '+shiftLabel(sh),
+          error:sh.name+' already has a shift overlapping that time on the board'});
+      }else{accepted.push(sh);}
+    });
+    if(!accepted.length){
+      var failErr='⚠ Nothing loaded — '+pasteErrorsText(errors)+' Your current board is untouched.';
+      formMsg('pasteMsg',failErr,false);setStatus(failErr);showToast('⚠ Pasted schedule not loaded — see the note under the button.');
+      ta.classList.add('invalid');ta.focus();return;
+    }
+    if(merge){shifts=sortShifts(shifts.concat(accepted));}
+    else{
+      shifts=accepted;
+      weekStart=parseISODate(mondayOfISO(shifts[0].date));
+    }
+    scheduleSent=false;pendingCrew=null;
+    counts={reminders:0,confirmed:0,swaps:0};refreshCounters();
+    renderBoard();
+    var okText='📋 '+(merge?'Added ':'Loaded ')+accepted.length+
+      (accepted.length===1?' shift':' shifts')+' — board updated in date order. '+
+      'Hit “Send schedule to crew” when ready.';
+    if(errors.length){
+      okText+=' ⚠ '+errors.length+(errors.length===1?' line':' lines')+
+        ' not loaded: '+pasteErrorsText(errors);
+    }
+    formMsg('pasteMsg',okText,!errors.length);
+    setStatus(okText);
+    showToast(errors.length?'📋 Schedule loaded with '+errors.length+' line(s) flagged — check the note.':
+      '📋 Weekly schedule loaded: '+accepted.length+' shifts.');
+    bubble('Weekly schedule '+(merge?'updated':'loaded')+' — '+shifts.length+
+      ' shifts on the board for the week of '+fmtDate(weekStart)+'.','sys');
+  }
+  document.getElementById('pasteLoadBtn').addEventListener('click',function(){loadPasted(false);});
+  document.getElementById('pasteMergeBtn').addEventListener('click',function(){loadPasted(true);});
+  document.getElementById('pasteSchedule').addEventListener('input',function(){
+    if(this.value.trim())this.classList.remove('invalid');
+  });
+
+  document.getElementById('sendSchedBtn').addEventListener('click',function(){
+    if(running)return;
+    if(!validateSettings(true)){
+      formMsg('sendMsg','⚠ Fix the highlighted setting below first — then send the schedule.',false);
+      return;
+    }
+    clearTimers();running=true;
+    sendBtn.disabled=true;
+    document.getElementById('sendSchedBtn').disabled=true;
+    bizDisplay.textContent=bizName();
+    msgs.innerHTML='';
+    shifts.forEach(function(sh){sh.assignedTo=sh.name;sh.status='scheduled';});
+    counts={reminders:0,confirmed:0,swaps:0};refreshCounters();
+    renderBoard();
+    var messages=buildScheduleMessages(shifts,bizName());
+    pendingCrew=choosePendingCrew(messages);
+    bubble('📤 Sending the week of '+fmtDate(weekStart)+' at '+bizName()+
+      ' to '+messages.length+' crew — each person gets their full week at a glance.','sys');
+    setState('Sending schedule to crew…','wait');
+    setStatus('📤 Sending the weekly schedule to '+messages.length+' crew…');
+    var idx=0;
+    function sendNext(){
+      if(idx<messages.length){
+        var m=messages[idx++];
+        m.shifts.forEach(function(sh){sh.status='sent';});
+        renderBoard();
+        bubble('📤 Schedule sent to '+m.name+' — '+m.shifts.length+
+          (m.shifts.length===1?' shift':' shifts')+' this week.','sys');
+        sendBiz(m.message);
+        setStatus('📤 Schedule sent to '+m.name+' ('+idx+' of '+messages.length+').');
+        later(sendNext,1500);
+        return;
+      }
+      // Confirmations come back — one crew member is still pending.
+      var confirmedCrew=0,confirmedShifts=0;
+      messages.forEach(function(m){
+        if(m.name===pendingCrew)return;
+        confirmedCrew++;
+        m.shifts.forEach(function(sh){sh.status='confirmed';confirmedShifts++;});
+      });
+      counts.confirmed=confirmedShifts;refreshCounters();
+      scheduleSent=true;
+      renderBoard();
+      var pendingCount=messages.length-confirmedCrew;
+      bubble('✅ Confirmed: '+messages.filter(function(m){return m.name!==pendingCrew;})
+        .map(function(m){return m.name;}).join(', ')+'.','sys');
+      if(pendingCount){
+        bubble('⏳ Still pending: '+pendingCrew+' — ManBot will nudge kindly, and daily reminders start in the morning.','sys');
+      }
+      var summary='Schedule sent to '+messages.length+' crew — '+confirmedCrew+
+        ' confirmed, '+pendingCount+' pending'+(pendingCount?' ('+pendingCrew+')':'')+'.';
+      bubble('👔 Owner summary: '+summary,'sys');
+      formMsg('sendMsg','📤 '+summary+' Daily reminders will go out each morning to everyone working that day.',true);
+      setStatus('📤 '+summary+' Now hit “Run the week” to watch the daily reminders.');
+      setState('✅ '+summary,'live');
+      showToast('📤 '+summary);
+      running=false;sendBtn.disabled=false;
+      document.getElementById('sendSchedBtn').disabled=false;
+    }
+    later(sendNext,700);
   });
 
   // Courtesy response queue: common polite phrases always get a warm answer,
@@ -1204,7 +1492,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
 
   function nextOpenShift(){
     return sortShifts(shifts).filter(function(sh){
-      return sh.status==='scheduled'||sh.status==='reminded'||sh.status==='swap';
+      return sh.status==='scheduled'||sh.status==='sent'||sh.status==='reminded'||sh.status==='swap';
     })[0]||null;
   }
   function sendReply(){
@@ -1227,7 +1515,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     }
     if(/^\s*stop\b/i.test(text)){
       optedOut=true;
-      setStatus('Reminders paused by reply — ManBot stops shift reminders until START.');
+      setStatus('Reminders paused by reply — ManBot stops daily reminders until START.');
       later(function(){sendBiz('Reminders paused — no more shift messages from '+bizName()+' until you reply START. The board still has your shifts posted.');},900);
       return;
     }
