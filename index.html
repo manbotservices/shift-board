@@ -256,6 +256,25 @@ header .brand{font-size:3rem;line-height:1;align-self:center;white-space:nowrap}
 header .nav nav{display:flex;align-items:center}
 @media(max-width:820px){header .brand{font-size:1.9rem}}
 
+/* Weekly Schedule pricing tiers — pick your team size (gold/navy, matches page) */
+.tierpicker-wrap{padding:28px 20px 0}
+.tierpicker{margin-bottom:0}
+.tiergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+@media(max-width:820px){.tiergrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.tiergrid{grid-template-columns:1fr}}
+.tiercard{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 12px;cursor:pointer;font-family:inherit;text-align:center;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease}
+.tiercard:hover{border-color:var(--navy2)}
+.tiercard .band{display:block;font-weight:800;color:var(--navy);font-size:1rem}
+.tiercard .tierprice{display:block;margin-top:4px;font-weight:800;color:var(--red);font-size:1.35rem}
+.tiercard .tierper{display:block;color:var(--muted);font-size:.82rem;font-weight:700}
+.tiercard.selected{background:var(--navy);border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 8px 22px rgba(10,31,68,.25)}
+.tiercard.selected .band{color:#fff}
+.tiercard.selected .tierprice{color:var(--gold)}
+.tiercard.selected .tierper{color:#cfe0ff}
+.tiercard.selected::after{content:"✓ SELECTED";display:block;margin-top:8px;font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--gold)}
+.tierline{margin-top:14px;font-weight:800;color:var(--navy);text-align:center;font-size:1.05rem}
+.tierline span{color:var(--red)}
+
 </style>
 </head>
 <body>
@@ -272,9 +291,31 @@ header .nav nav{display:flex;align-items:center}
     <div class="hero-copy">
     <h1>Weekly Schedule</h1>
     <p>The boss loads the full week once and sends it to the whole crew. Then ManBot reminds everybody daily, collects confirmations, and handles swaps without the group-text chaos — nobody no-shows because they forgot.</p>
-    <span class="price-tag">$15/mo · BOGO mix-and-match · in All Access $149/mo</span>
+    <span class="price-tag"><span id="heroPrice">$15/mo</span> · BOGO mix-and-match · in All Access $199/mo</span>
     </div>
     <img class="banner-avatar" src="manbot-avatar.webp" alt="ManBot avatar">
+  </div>
+</div>
+
+<div class="wrap tierpicker-wrap">
+  <div class="panel tierpicker">
+    <h2>Pick your team size</h2>
+    <p class="hint">Weekly Schedule pricing scales with your crew — pick the band that fits your team and the price updates everywhere on this page.</p>
+    <div class="tiergrid" role="radiogroup" aria-label="Weekly Schedule pricing tier">
+      <button type="button" class="tiercard selected" data-tier="1" data-band="1–20 employees" data-price="15" role="radio" aria-checked="true">
+        <span class="band">1–20 employees</span><span class="tierprice">$15/mo</span><span class="tierper">small teams</span>
+      </button>
+      <button type="button" class="tiercard" data-tier="2" data-band="21–50 employees" data-price="29" role="radio" aria-checked="false">
+        <span class="band">21–50 employees</span><span class="tierprice">$29/mo</span><span class="tierper">growing crews</span>
+      </button>
+      <button type="button" class="tiercard" data-tier="3" data-band="51–150 employees" data-price="49" role="radio" aria-checked="false">
+        <span class="band">51–150 employees</span><span class="tierprice">$49/mo</span><span class="tierper">large teams</span>
+      </button>
+      <button type="button" class="tiercard" data-tier="4" data-band="151+ employees" data-price="99" role="radio" aria-checked="false">
+        <span class="band">151+ employees</span><span class="tierprice">$99/mo</span><span class="tierper">big operations</span>
+      </button>
+    </div>
+    <p class="tierline" id="tierLine">1–20 employees — <span>$15/mo</span></p>
   </div>
 </div>
 
@@ -391,8 +432,8 @@ header .nav nav{display:flex;align-items:center}
 
     <div class="panel" style="text-align:center">
       <h2>Every shift covered, every week?</h2>
-      <p class="hint">$15/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $149/mo. Pair it with the $99 Top Tier Bundle — first 100 customers lock that bundle at $79/mo for life.</p>
-      <a class="bigbtn" href="mailto:aaron@manbotservices.com?subject=Weekly%20Schedule%20for%20my%20business">Get Weekly Schedule</a>
+      <p class="hint"><span id="ctaPrice">$15/mo</span> on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $199/mo. Pair it with the $99 Top Tier Bundle — first 100 customers lock that bundle at $79/mo for life.</p>
+      <a class="bigbtn" id="ctaMailto" href="mailto:aaron@manbotservices.com?subject=Weekly%20Schedule%20%E2%80%94%201%E2%80%9320%20employees%20%E2%80%94%20%2415%2Fmo%20for%20my%20business&amp;body=Hi%20Aaron%20%E2%80%94%20I%27d%20like%20Weekly%20Schedule%20for%20my%20business%20(1%E2%80%9320%20employees%20%E2%80%94%20%2415%2Fmo).%20Please%20send%20details.">Get Weekly Schedule</a>
     </div>
   </div>
 </div>
@@ -1624,6 +1665,41 @@ header .nav nav{display:flex;align-items:center}
       document.getElementById('replyMsg').className='replymsg';
     }
   });
+
+  // ---- Pricing tiers: Weekly Schedule scales with team size ----
+  // Demo crew is 5 people, so the smallest tier (1–20, $15/mo) is the default.
+  // Tier selection only changes the displayed price + mailto — demo logic untouched.
+  var TIERS={
+    '1':{band:'1–20 employees',price:15},
+    '2':{band:'21–50 employees',price:29},
+    '3':{band:'51–150 employees',price:49},
+    '4':{band:'151+ employees',price:99}
+  };
+  var selectedTier='1';
+  function applyTier(key,quiet){
+    selectedTier=key;
+    var tier=TIERS[key];
+    var label=tier.band+' — $'+tier.price+'/mo';
+    document.getElementById('heroPrice').textContent='$'+tier.price+'/mo';
+    document.getElementById('ctaPrice').textContent='$'+tier.price+'/mo';
+    document.getElementById('tierLine').innerHTML=tier.band+' — <span>$'+tier.price+'/mo</span>';
+    document.getElementById('ctaMailto').href='mailto:aaron@manbotservices.com?subject='+
+      encodeURIComponent('Weekly Schedule — '+label+' for my business')+
+      '&body='+encodeURIComponent('Hi Aaron — I\'d like Weekly Schedule for my business ('+label+'). Please send details.');
+    Array.prototype.forEach.call(document.querySelectorAll('.tiercard'),function(card){
+      var on=card.getAttribute('data-tier')===key;
+      card.classList.toggle('selected',on);
+      card.setAttribute('aria-checked',on?'true':'false');
+    });
+    if(!quiet){
+      setStatus('Weekly Schedule pricing: '+label+'.');
+      showToast('💲 '+label+' — price updated everywhere on this page.');
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tiercard'),function(card){
+    card.addEventListener('click',function(){applyTier(card.getAttribute('data-tier'));});
+  });
+  applyTier('1',true);
 
   renderBoard();
   refreshCounters();
